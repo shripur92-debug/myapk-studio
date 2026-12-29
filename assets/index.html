@@ -1,45 +1,20 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html>
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Utility App</title>
-  <style>
-    * { box-sizing: border-box; }
-    body { margin: 0; min-height: 100vh; font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; }
-    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
-    h1 { margin: 0 0 6px; font-size: 22px; }
-    p { margin: 0; color: #94a3b8; font-size: 14px; line-height: 1.5; }
-    button { background: #6366f1; color: #fff; border: 0; padding: 11px 16px; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 12px; }
-    .big { font-size: 32px; font-weight: 800; margin-top: 8px; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>😂</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{height:100vh;display:flex;align-items:center;justify-content:center;background:#fff;overflow:hidden;touch-action:none;user-select:none}
+span{font-size:70vmin;animation:h 0.5s infinite alternate;display:inline-block;line-height:1}
+@keyframes h{from{transform:scale(1) rotate(-8deg)}to{transform:scale(1.15) rotate(8deg)}}
+</style>
 </head>
 <body>
-  <div class="card">
-    <h1>Hello Android!</h1>
-    <p>Edit this HTML right inside MyAPK Studio and build a real signed APK in minutes.</p>
-  </div>
-  <div class="card">
-    <div>Offline Tap Counter</div>
-    <div class="big" id="c">0</div>
-    <button id="b">+1 Tap</button>
-    <button id="d" style="background:#10b981; margin-left:8px;">Save Note (.txt)</button>
-  </div>
-  <script>
-    let n = parseInt(localStorage.getItem('demo_n') || '0', 10) || 0;
-    document.getElementById('c').textContent = n;
-    document.getElementById('b').onclick = () => {
-      n++; localStorage.setItem('demo_n', n);
-      document.getElementById('c').textContent = n;
-      if (window.MyAPKBridge) MyAPKBridge.vibrate(25);
-    };
-    document.getElementById('d').onclick = () => {
-      const blob = new Blob(['Counter value: ' + n], { type: 'text/plain' });
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = 'counter-note.txt';
-      a.click();
-    };
-  </script>
+<span>😂</span>
+<script>
+document.body.onclick=function(){new Audio("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=").play();var s=document.querySelector("span");s.style.animation="none";s.style.transform="scale(1.3)";setTimeout(function(){s.style.animation="h 0.5s infinite alternate";s.style.transform=""},200)};
+</script>
 </body>
 </html>

@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "appName": "My Utility App",
-  "packageId": "com.studio.myapp",
+  "appName": "Laf",
+  "packageId": "com.studio.laf",
   "versionName": "1.0.0",
   "versionCode": 1,
   "source": {
