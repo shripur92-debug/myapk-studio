@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
-  "appName": "My Utility App",
-  "packageId": "com.studio.myapp",
+  "appName": "MyAPK Studio",
+  "packageId": "com.studio.myapkbuilder",
   "versionName": "1.0.0",
   "versionCode": 1,
   "source": {
@@ -12,28 +12,28 @@
   },
   "icon": {
     "shape": "squircle",
-    "bgColor": "#0F172A",
+    "bgColor": "#0B1120",
     "padding": 10
   },
   "theme": {
     "primaryColor": "#6366F1",
-    "statusBarColor": "#0F172A",
-    "navigationBarColor": "#0F172A",
+    "statusBarColor": "#0B1120",
+    "navigationBarColor": "#0B1120",
     "statusBarIcons": "light"
   },
   "splash": {
     "enabled": true,
-    "bgColor": "#0F172A",
+    "bgColor": "#0B1120",
     "textColor": "#F8FAFC",
-    "tagline": "Built with MyAPK Studio",
-    "durationMs": 1500,
+    "tagline": "HTML to APK Builder \u2022 Unlimited & Free",
+    "durationMs": 1200,
     "useCustomLogo": false
   },
   "display": {
     "orientation": "portrait",
     "fullscreen": false,
     "keepScreenOn": false,
-    "pullToRefresh": true,
+    "pullToRefresh": false,
     "pinchToZoom": false,
     "javascriptEnabled": true,
     "domStorageEnabled": true,
@@ -42,7 +42,7 @@
     "doubleTapBackToExit": true
   },
   "permissions": {
-    "offlineOnly": true,
+    "offlineOnly": false,
     "camera": false,
     "microphone": false,
     "storage": true,

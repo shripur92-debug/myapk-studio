@@ -981,9 +981,10 @@
               <label for="htmlEditor">Raw HTML / CSS / JS</label>
               <span class="hint" id="editorStats">0 chars</span>
             </div>
+            <div class="swatch-row" id="templateRow" style="margin-bottom:2px;"></div>
             <textarea id="htmlEditor" class="textarea" spellcheck="false" placeholder="Paste your complete HTML code here..."></textarea>
             <div class="btn-row">
-              <button type="button" class="btn secondary sm" id="btnLoadSample">Load Starter App</button>
+              <button type="button" class="btn secondary sm" id="btnLoadSample">Reset Template</button>
               <button type="button" class="btn secondary sm" id="btnClearEditor">Clear Code</button>
             </div>
           </div>
@@ -1392,9 +1393,10 @@
         <button type="button" class="icon-btn" data-close="setupModal" aria-label="Close">✕</button>
       </div>
       <div class="callout">
-        Stored <strong>only</strong> in this phone's browser <code>localStorage</code> and sent strictly to <code>api.github.com</code>.
-        For a Fine-Grained Token, grant <strong>Contents: Read &amp; write</strong> and <strong>Actions: Read &amp; write</strong> on this repo (or classic <code>repo</code> scope).
+        Stored <strong>only</strong> in this phone's <code>localStorage</code> and sent strictly to <code>api.github.com</code>.
+        Create a free Fine-Grained Token with <strong>Contents: Read &amp; write</strong> and <strong>Actions: Read &amp; write</strong> (no ads, unlimited builds on public repos).
       </div>
+      <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener" class="btn secondary sm block">Open GitHub Token Page ↗</a>
       <div class="field">
         <label for="ghOwner">GitHub Username or Org</label>
         <input type="text" id="ghOwner" class="input" placeholder="e.g., octocat" autocapitalize="none" spellcheck="false" />
@@ -2044,6 +2046,67 @@
           setter(val);
           if (after) after(val);
           updateSummary();
+        });
+      }
+
+      const APP_TEMPLATES = [
+        {
+          id: 'starter',
+          label: 'Starter App',
+          appName: 'My Utility App',
+          code: SAMPLE_HTML,
+        },
+        {
+          id: 'todo',
+          label: 'To-Do List',
+          appName: 'My Tasks',
+          code: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>My Tasks</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;padding:18px}.wrap{max-width:480px;margin:0 auto}h1{margin:0 0 12px;font-size:22px}.row{display:flex;gap:8px;margin-bottom:14px}input{flex:1;padding:12px;border-radius:12px;border:1px solid #334155;background:#1e293b;color:#fff;font-size:15px}button{border:0;border-radius:12px;padding:12px 16px;background:#6366f1;color:#fff;font-weight:700;cursor:pointer}.item{display:flex;align-items:center;gap:10px;background:#1e293b;border:1px solid #334155;border-radius:12px;padding:12px;margin-bottom:8px}.item.done span{text-decoration:line-through;opacity:.55}.item span{flex:1}.del{background:#ef4444;padding:6px 10px;font-size:12px}</style></head><body><div class="wrap"><h1>My Tasks</h1><div class="row"><input id="t" placeholder="Add a new task..."><button id="add">Add</button></div><div id="list"></div></div><script>const K='myapk_todo_v1';let items=JSON.parse(localStorage.getItem(K)||'[]');const save=()=>localStorage.setItem(K,JSON.stringify(items));function render(){const l=document.getElementById('list');l.innerHTML='';items.forEach((it,i)=>{const d=document.createElement('div');d.className='item'+(it.done?' done':'');d.innerHTML='<input type="checkbox" '+(it.done?'checked':'')+'><span></span><button class="del">Del</button>';d.querySelector('span').textContent=it.text;d.querySelector('input').onchange=e=>{items[i].done=e.target.checked;save();render();};d.querySelector('.del').onclick=()=>{items.splice(i,1);save();render();};l.appendChild(d);});}document.getElementById('add').onclick=()=>{const v=document.getElementById('t').value.trim();if(!v)return;items.unshift({text:v,done:false});document.getElementById('t').value='';save();render();};render();<\/script></body></html>`,
+        },
+        {
+          id: 'calc',
+          label: 'Calculator',
+          appName: 'Smart Calc',
+          code: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Smart Calc</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b1120;color:#fff;font-family:system-ui,sans-serif;display:flex;align-items:flex-end;justify-content:center;padding:16px}.calc{width:100%;max-width:380px}.disp{background:#111a2e;border-radius:18px;padding:22px 18px;text-align:right;font-size:38px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:12px}.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}button{height:64px;border-radius:16px;border:0;font-size:22px;font-weight:700;background:#1e293b;color:#f8fafc;cursor:pointer}button:active{transform:scale(.96)}.op{background:#312e81;color:#c7d2fe}.eq{background:#6366f1;color:#fff}.ac{background:#7f1d1d;color:#fecaca}.zero{grid-column:span 2}</style></head><body><div class="calc"><div class="disp" id="d">0</div><div class="grid" id="g"></div></div><script>const keys=['C','⌫','%','/','7','8','9','*','4','5','6','-','1','2','3','+','0','.','='];let exp='';const d=document.getElementById('d'),g=document.getElementById('g');function upd(){d.textContent=exp||'0';}keys.forEach(k=>{const b=document.createElement('button');b.textContent=k;if(k==='C')b.className='ac';else if(['/','*','-','+','%','⌫'].includes(k))b.className='op';else if(k==='=')b.className='eq';if(k==='0')b.className='zero';b.onclick=()=>{if(k==='C')exp='';else if(k==='⌫')exp=exp.slice(0,-1);else if(k==='='){try{const r=Function('"use strict";return ('+(exp.replace(/[^0-9.+\\-*/%()]/g,''))+')')();exp=Number.isFinite(r)?String(Math.round(r*1e10)/1e10):'Error';}catch{exp='Error';}}else{if(exp==='Error')exp='';exp+=k;}upd();if(window.MyAPKBridge)MyAPKBridge.vibrate(15);};g.appendChild(b);});<\/script></body></html>`,
+        },
+        {
+          id: 'notes',
+          label: 'Notes App',
+          appName: 'Quick Notes',
+          code: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quick Notes</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;padding:16px;display:flex;flex-direction:column;gap:12px}h1{margin:0;font-size:22px}textarea{flex:1;min-height:60vh;width:100%;border-radius:16px;border:1px solid #334155;background:#1e293b;color:#f8fafc;padding:16px;font-size:15px;line-height:1.6;resize:none;outline:none}.bar{display:flex;gap:10px}button{flex:1;border:0;border-radius:12px;padding:12px;font-weight:700;background:#6366f1;color:#fff;cursor:pointer}.sec{background:#334155}.st{font-size:12px;color:#34d399}</style></head><body><h1>Quick Notes</h1><textarea id="n" placeholder="Write anything... auto-saved offline!"></textarea><div class="st" id="s">Ready</div><div class="bar"><button id="exp">Export .TXT</button><button class="sec" id="clr">Clear</button></div><script>const K='myapk_note_v1',n=document.getElementById('n'),s=document.getElementById('s');n.value=localStorage.getItem(K)||'';n.oninput=()=>{localStorage.setItem(K,n.value);s.textContent='Saved offline ('+n.value.length+' chars)';};document.getElementById('exp').onclick=()=>{const b=new Blob([n.value],{type:'text/plain'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='quick-note.txt';a.click();};document.getElementById('clr').onclick=()=>{if(confirm('Clear note?')){n.value='';localStorage.setItem(K,'');s.textContent='Cleared';}};<\/script></body></html>`,
+        },
+        {
+          id: 'quiz',
+          label: 'Quiz App',
+          appName: 'Trivia Quiz',
+          code: `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trivia Quiz</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:system-ui,sans-serif;background:#0f172a;color:#f8fafc;display:grid;place-items:center;padding:18px}.card{width:100%;max-width:420px;background:#1e293b;border:1px solid #334155;border-radius:20px;padding:22px}.badge{font-size:12px;color:#a5b4fc;font-weight:700;margin-bottom:8px}h2{margin:0 0 16px;font-size:20px;line-height:1.35}button{width:100%;margin-bottom:10px;padding:13px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:#fff;font-size:15px;font-weight:600;cursor:pointer;text-align:left}.pri{background:#6366f1;border:0;text-align:center;font-weight:700}.ok{background:#065f46;border-color:#10b981}.bad{background:#7f1d1d;border-color:#ef4444}</style></head><body><div class="card" id="app"></div><script>const Q=[{q:'Which language runs Android native UI & MainActivity?',o:['Kotlin','Swift','Ruby','PHP'],a:0},{q:'What file controls Android permissions?',o:['style.css','AndroidManifest.xml','index.html','README.md'],a:1},{q:'Which tool compiles Gradle APKs automatically in the cloud?',o:['GitHub Actions','Photoshop','Excel','Paint'],a:0}];let i=0,s=0;const app=document.getElementById('app');function show(){if(i>=Q.length){app.innerHTML='<div class="badge">FINISHED</div><h2>Score: '+s+' / '+Q.length+'</h2><button class="pri" onclick="i=0;s=0;show()">Play Again</button>';return;}const x=Q[i];app.innerHTML='<div class="badge">QUESTION '+(i+1)+' / '+Q.length+'</div><h2>'+x.q+'</h2>'+x.o.map((t,j)=>'<button data-j="'+j+'">'+t+'</button>').join('');app.querySelectorAll('button').forEach(b=>b.onclick=()=>{const j=+b.dataset.j;if(j===x.a){s++;b.className='ok';}else{b.className='bad';}setTimeout(()=>{i++;show();},650);});}show();<\/script></body></html>`,
+        },
+      ];
+
+      function renderTemplates() {
+        const row = $('templateRow');
+        if (!row) return;
+        row.innerHTML = '';
+        APP_TEMPLATES.forEach((tpl) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn';
+          btn.textContent = tpl.label;
+          btn.onclick = () => {
+            state.htmlCode = tpl.code;
+            $('htmlEditor').value = tpl.code;
+            $('editorStats').textContent = tpl.code.length.toLocaleString() + ' chars';
+            if (!state.packageEdited) {
+              state.appName = tpl.appName;
+              $('appNameInput').value = tpl.appName;
+              state.packageId = sanitizePkgFromName(tpl.appName);
+              $('packageIdInput').value = state.packageId;
+              validatePkgField();
+              updateSplashPreview();
+              updateSummary();
+            }
+            toast(`Loaded "${tpl.label}" template`);
+          };
+          row.appendChild(btn);
         });
       }
 
@@ -2930,7 +2993,8 @@ self.addEventListener('fetch', (e) => e.respondWith(caches.match(e.request).then
           renderIconCanvas();
         });
 
-        // Color pickers
+        // Templates & color pickers
+        renderTemplates();
         renderSwatches();
         bindColorPair('iconBgColor', 'iconBgHex', () => state.icon.bgColor, (v) => { state.icon.bgColor = v; }, renderIconCanvas);
         bindColorPair('primaryColor', 'primaryHex', () => state.theme.primaryColor, (v) => { state.theme.primaryColor = v; }, renderIconCanvas);
@@ -3031,9 +3095,19 @@ self.addEventListener('fetch', (e) => e.respondWith(caches.match(e.request).then
         // GitHub Setup modal
         $('btnOpenSetup').onclick = () => {
           const c = getGhCreds() || { owner: '', repo: '', branch: '', token: '' };
-          $('ghOwner').value = c.owner;
-          $('ghRepo').value = c.repo;
-          $('ghBranch').value = c.branch || '';
+          let defOwner = c.owner;
+          let defRepo = c.repo;
+          if (!defOwner || !defRepo) {
+            const metaOwner = document.querySelector('meta[name="myapk-default-owner"]')?.getAttribute('content') || '';
+            const metaRepo = document.querySelector('meta[name="myapk-default-repo"]')?.getAttribute('content') || '';
+            const pagesMatch = location.hostname.match(/^([^.]+)\.github\.io$/i);
+            const pathSeg = (location.pathname.split('/').filter(Boolean)[0] || '');
+            defOwner = defOwner || metaOwner || (pagesMatch ? pagesMatch[1] : '');
+            defRepo = defRepo || metaRepo || (pagesMatch && pathSeg !== 'builder' ? pathSeg : '');
+          }
+          $('ghOwner').value = defOwner;
+          $('ghRepo').value = defRepo;
+          $('ghBranch').value = c.branch || 'main';
           $('ghToken').value = c.token;
           $('setupTestMsg').textContent = '';
           $('setupModal').classList.add('open');
