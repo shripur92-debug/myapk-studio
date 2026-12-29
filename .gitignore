@@ -1,0 +1,14 @@
+# Gradle & Android build outputs
+android-template/.gradle/
+android-template/build/
+android-template/app/build/
+android-template/local.properties
+android-template/app/src/main/assets/www/
+android-template/app/src/main/assets/app-config.json
+dist/
+*.jks
+*.keystore
+*.apk
+.DS_Store
+__pycache__/
+*.pyc

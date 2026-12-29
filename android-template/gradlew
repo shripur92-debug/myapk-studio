@@ -1,0 +1,21 @@
+#!/bin/sh
+# Gradle wrapper launcher for MyAPK Studio Android Template.
+# Uses gradle-wrapper.jar if generated, otherwise delegates to system gradle.
+
+APP_HOME="$(cd "$(dirname "$0")" && pwd)"
+WRAPPER_JAR="$APP_HOME/gradle/wrapper/gradle-wrapper.jar"
+
+if [ -f "$WRAPPER_JAR" ]; then
+    if [ -n "$JAVA_HOME" ]; then
+        JAVACMD="$JAVA_HOME/bin/java"
+    else
+        JAVACMD="java"
+    fi
+    exec "$JAVACMD" -classpath "$WRAPPER_JAR" org.gradle.wrapper.GradleWrapperMain "$@"
+elif command -v gradle >/dev/null 2>&1; then
+    exec gradle "$@"
+else
+    echo "ERROR: Neither gradle-wrapper.jar nor 'gradle' CLI was found." >&2
+    echo "Run via GitHub Actions (.github/workflows/build-apk.yml) or install Gradle 8.9+." >&2
+    exit 1
+fi

@@ -1,0 +1,176 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_note:
+        description: Optional release note for this APK build
+        required: false
+        default: Built with MyAPK Studio
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-apk:
+    name: Compile & Sign Release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow for icon generation
+        run: python -m pip install --disable-pip-version-check --quiet pillow
+
+      - name: Apply app-config.json and generate icons
+        id: cfg
+        run: python android-template/scripts/apply_config.py
+
+      - name: Set up Android SDK (API 35)
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android platform 35 and build-tools 35.0.0
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager --install "platform-tools" "platforms;android-35" "build-tools;35.0.0" > /dev/null
+
+      - name: Set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Prepare signing keystore
+        env:
+          SECRET_KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          SECRET_KEYSTORE_PASS: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          SECRET_KEY_PASS: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          KS_FILE="$RUNNER_TEMP/release-key.jks"
+          if [ -n "$SECRET_KEYSTORE_B64" ] && [ -n "$SECRET_KEYSTORE_PASS" ] && [ -n "$SECRET_KEY_ALIAS" ]; then
+            echo "Using repository signing keystore secret."
+            printf '%s' "$SECRET_KEYSTORE_B64" | base64 -d > "$KS_FILE"
+            echo "KEYSTORE_PATH=$KS_FILE" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$SECRET_KEYSTORE_PASS" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=$SECRET_KEY_ALIAS" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${SECRET_KEY_PASS:-$SECRET_KEYSTORE_PASS}" >> "$GITHUB_ENV"
+            echo "KEYSTORE_MODE=persistent" >> "$GITHUB_ENV"
+          else
+            echo "No keystore secret found; generating ephemeral release keystore."
+            GEN_PASS="$(openssl rand -hex 24)"
+            keytool -genkeypair -v \
+              -keystore "$KS_FILE" \
+              -storetype JKS \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -alias myapkkey \
+              -storepass "$GEN_PASS" \
+              -keypass "$GEN_PASS" \
+              -dname "CN=MyAPK Studio, OU=Builder, O=SelfHosted, L=Unknown, S=Unknown, C=US"
+            echo "::add-mask::$GEN_PASS"
+            echo "KEYSTORE_PATH=$KS_FILE" >> "$GITHUB_ENV"
+            echo "KEYSTORE_PASSWORD=$GEN_PASS" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=myapkkey" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$GEN_PASS" >> "$GITHUB_ENV"
+            echo "KEYSTORE_MODE=ephemeral" >> "$GITHUB_ENV"
+          fi
+
+      - name: Build signed release APK
+        working-directory: android-template
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Verify, align, and stage APK
+        env:
+          APK_FILENAME: ${{ steps.cfg.outputs.apk_filename }}
+        run: |
+          mkdir -p dist
+          RELEASE_DIR="android-template/app/build/outputs/apk/release"
+          BUILT_APK="$(find "$RELEASE_DIR" -maxdepth 1 -name '*.apk' | head -n 1)"
+          if [ -z "$BUILT_APK" ] || [ ! -f "$BUILT_APK" ]; then
+            echo "ERROR: No APK found in $RELEASE_DIR" >&2
+            exit 1
+          fi
+
+          SDK_ROOT="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER="$SDK_ROOT/build-tools/35.0.0/apksigner"
+          ZIPALIGN="$SDK_ROOT/build-tools/35.0.0/zipalign"
+          FINAL_APK="dist/$APK_FILENAME"
+
+          if "$APKSIGNER" verify "$BUILT_APK" > /dev/null 2>&1; then
+            cp "$BUILT_APK" "$FINAL_APK"
+          else
+            ALIGNED="$RUNNER_TEMP/aligned.apk"
+            "$ZIPALIGN" -f -p 4 "$BUILT_APK" "$ALIGNED"
+            "$APKSIGNER" sign \
+              --ks "$KEYSTORE_PATH" \
+              --ks-pass "env:KEYSTORE_PASSWORD" \
+              --ks-key-alias "$KEY_ALIAS" \
+              --key-pass "env:KEY_PASSWORD" \
+              --out "$FINAL_APK" \
+              "$ALIGNED"
+          fi
+
+          "$APKSIGNER" verify --print-certs "$FINAL_APK"
+          ls -lh "$FINAL_APK"
+          sha256sum "$FINAL_APK"
+
+      - name: Upload APK workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.cfg.outputs.apk_filename }}
+          path: dist/${{ steps.cfg.outputs.apk_filename }}
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish direct 1-tap GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP_NAME: ${{ steps.cfg.outputs.app_name }}
+          PACKAGE_ID: ${{ steps.cfg.outputs.package_id }}
+          VERSION_NAME: ${{ steps.cfg.outputs.version_name }}
+          VERSION_CODE: ${{ steps.cfg.outputs.version_code }}
+          APK_FILENAME: ${{ steps.cfg.outputs.apk_filename }}
+          BUILD_NOTE: ${{ github.event.inputs.build_note || 'Built with MyAPK Studio' }}
+        run: |
+          TAG="build-${GITHUB_RUN_NUMBER}"
+          TITLE="${APP_NAME} v${VERSION_NAME} (Build #${GITHUB_RUN_NUMBER})"
+          SIZE="$(du -h "dist/${APK_FILENAME}" | cut -f1)"
+          SHA256="$(sha256sum "dist/${APK_FILENAME}" | awk '{print $1}')"
+
+          NOTES_FILE="$RUNNER_TEMP/release-notes.md"
+          cat > "$NOTES_FILE" <<EOF
+          **Direct 1-Tap Android APK Download:** Tap **\`${APK_FILENAME}\`** below to download and install directly on your phone.
+
+          - **App Name:** ${APP_NAME}
+          - **Package ID:** \`${PACKAGE_ID}\`
+          - **Version:** \`${VERSION_NAME}\` (Code \`${VERSION_CODE}\`)
+          - **APK Size:** ${SIZE}
+          - **Signing Mode:** ${KEYSTORE_MODE}
+          - **SHA-256:** \`${SHA256}\`
+          - **Note:** ${BUILD_NOTE}
+
+          <!-- run_id:${GITHUB_RUN_ID} -->
+          EOF
+
+          gh release create "$TAG" "dist/${APK_FILENAME}" \
+            --title "$TITLE" \
+            --notes-file "$NOTES_FILE" \
+            --latest

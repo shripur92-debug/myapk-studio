@@ -1,0 +1,3109 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1120" />
+  <title>MyAPK Studio — HTML to APK Builder</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --bg-elev: #111a2e;
+      --card: #152038;
+      --card-2: #1c2a47;
+      --line: rgba(148, 163, 184, 0.16);
+      --line-strong: rgba(148, 163, 184, 0.28);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #6366f1;
+      --accent-2: #8b5cf6;
+      --accent-soft: rgba(99, 102, 241, 0.16);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --bad: #ef4444;
+      --bad-soft: rgba(239, 68, 68, 0.16);
+      --shadow: 0 12px 32px rgba(2, 6, 23, 0.45);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elev: #ffffff;
+      --card: #ffffff;
+      --card-2: #f8fafc;
+      --line: rgba(15, 23, 42, 0.10);
+      --line-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --muted: #64748b;
+      --accent-soft: rgba(99, 102, 241, 0.11);
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body { margin: 0; padding: 0; height: 100%; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    /* App Shell */
+    .app-shell {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      max-width: 720px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    /* Top Bar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      display: grid;
+      place-items: center;
+      color: #fff;
+      flex: 0 0 auto;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.35);
+    }
+    .brand-text { min-width: 0; }
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-live {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: var(--warn);
+      display: inline-block;
+    }
+    .dot-live.ok { background: var(--ok); }
+
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .icon-btn.primary {
+      background: var(--accent-soft);
+      border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+      color: #a5b4fc;
+    }
+    html[data-theme="light"] .icon-btn.primary { color: var(--accent); }
+
+    /* Step Pills (Desktop / Tablet quick access) */
+    .step-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      padding: 10px 14px 4px;
+    }
+    .step-pill {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 6px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .step-pill.active {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      border-color: transparent;
+      box-shadow: 0 6px 16px rgba(99, 102, 241, 0.30);
+    }
+
+    /* Main Content */
+    .main-scroll {
+      flex: 1;
+      padding: 12px 14px calc(92px + var(--safe-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tab-panel { display: none; flex-direction: column; gap: 12px; }
+    .tab-panel.active { display: flex; }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .card-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .card-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: #818cf8;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+    html[data-theme="light"] .card-ico { color: var(--accent); }
+    .card-title { font-size: 15px; font-weight: 800; letter-spacing: -0.01em; margin: 0; }
+    .card-desc { font-size: 12px; color: var(--muted); margin: 2px 0 0; line-height: 1.35; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .badge.ok { background: var(--ok-soft); color: #34d399; border-color: rgba(16, 185, 129, 0.35); }
+    .badge.warn { background: var(--warn-soft); color: #fbbf24; border-color: rgba(245, 158, 11, 0.35); }
+    .badge.bad { background: var(--bad-soft); color: #f87171; border-color: rgba(239, 68, 68, 0.35); }
+    .badge.accent { background: var(--accent-soft); color: #a5b4fc; border-color: rgba(99, 102, 241, 0.35); }
+    html[data-theme="light"] .badge.ok { color: #059669; }
+    html[data-theme="light"] .badge.warn { color: #b45309; }
+    html[data-theme="light"] .badge.bad { color: #dc2626; }
+    html[data-theme="light"] .badge.accent { color: var(--accent); }
+
+    /* Form Controls */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    label, .label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      letter-spacing: 0.01em;
+    }
+    .input, .textarea, .select {
+      width: 100%;
+      background: var(--card-2);
+      border: 1px solid var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
+    }
+    .textarea {
+      min-height: 210px;
+      resize: vertical;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      tab-size: 2;
+    }
+    .hint { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+    .hint.err { color: #f87171; font-weight: 600; }
+    .hint.ok { color: #34d399; font-weight: 600; }
+
+    /* Mode Grid */
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .mode-card {
+      padding: 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: var(--card-2);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      text-align: left;
+      transition: all 0.15s ease;
+    }
+    .mode-card .mode-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .mode-card .mode-sub { font-size: 11px; color: var(--muted); line-height: 1.3; }
+    .mode-card.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--line-strong);
+      border-radius: 14px;
+      padding: 20px 14px;
+      text-align: center;
+      background: var(--card-2);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dropzone.drag { border-color: var(--accent); background: var(--accent-soft); }
+    .dropzone-title { font-size: 14px; font-weight: 700; }
+    .dropzone-sub { font-size: 12px; color: var(--muted); }
+    .hidden-input { display: none; }
+
+    .file-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 170px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .file-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 12px;
+    }
+    .file-item code {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-family: ui-monospace, monospace;
+      font-size: 11.5px;
+    }
+
+    /* Segmented Controls */
+    .seg {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 4px;
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 4px;
+    }
+    .seg button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 6px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .seg button.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(99, 102, 241, 0.35);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid transparent;
+      border-radius: 13px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn.primary {
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(99, 102, 241, 0.35);
+    }
+    .btn.success {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #fff;
+      box-shadow: 0 8px 22px rgba(16, 185, 129, 0.32);
+    }
+    .btn.secondary {
+      background: var(--card-2);
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+    .btn.danger {
+      background: var(--bad-soft);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #f87171;
+    }
+    .btn.sm { padding: 8px 11px; font-size: 12px; border-radius: 10px; }
+    .btn.block { width: 100%; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-row > .btn { flex: 1; min-width: 120px; }
+
+    /* Icon Customizer */
+    .icon-studio {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .icon-preview-box {
+      width: 112px;
+      height: 112px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+      background: repeating-conic-gradient(rgba(148,163,184,0.12) 0% 25%, transparent 0% 50%) 50% / 14px 14px;
+      border-radius: 18px;
+      border: 1px solid var(--line);
+    }
+    .icon-preview-frame {
+      width: 88px;
+      height: 88px;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.35);
+      transition: border-radius 0.2s ease, background 0.15s ease;
+    }
+    .icon-preview-frame.circle { border-radius: 999px; }
+    .icon-preview-frame.squircle { border-radius: 26px; }
+    .icon-preview-frame.rounded { border-radius: 16px; }
+    .icon-preview-frame canvas { width: 100%; height: 100%; display: block; }
+    .icon-controls { flex: 1; min-width: 190px; display: flex; flex-direction: column; gap: 10px; }
+
+    /* Color Pickers & Swatches */
+    .color-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .color-tile {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .color-tile span { font-size: 11px; font-weight: 700; color: var(--muted); }
+    .color-pick-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    input[type="color"] {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: none;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper { padding: 0; }
+    input[type="color"]::-webkit-color-swatch {
+      border: 1px solid var(--line-strong);
+      border-radius: 8px;
+    }
+    .hex-text {
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      font-weight: 700;
+      width: 100%;
+      background: transparent;
+      border: 0;
+      outline: none;
+      color: var(--text);
+      text-transform: uppercase;
+    }
+    .swatch-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+    .swatch-btn {
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--card-2);
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .swatch-dots { display: inline-flex; }
+    .swatch-dots i {
+      width: 12px;
+      height: 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.25);
+      margin-left: -4px;
+    }
+    .swatch-dots i:first-child { margin-left: 0; }
+
+    /* Slider */
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Toggle List */
+    .toggle-list { display: flex; flex-direction: column; }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+    }
+    .toggle-row:last-child { border-bottom: 0; padding-bottom: 2px; }
+    .toggle-row:first-child { padding-top: 2px; }
+    .toggle-info { min-width: 0; }
+    .toggle-name { font-size: 13.5px; font-weight: 700; }
+    .toggle-sub { font-size: 11.5px; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex: 0 0 auto;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute;
+      inset: 0;
+      background: #334155;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+    html[data-theme="light"] .slider { background: #cbd5e1; }
+    .slider::before {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      left: 3px;
+      top: 3px;
+      border-radius: 999px;
+      background: #fff;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.25);
+      transition: transform 0.18s ease;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+    .switch input:disabled + .slider { opacity: 0.45; cursor: not-allowed; }
+
+    /* Splash Mini Preview */
+    .splash-mini {
+      border-radius: 14px;
+      padding: 20px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      border: 1px solid var(--line);
+      min-height: 132px;
+    }
+    .splash-mini img {
+      width: 52px;
+      height: 52px;
+      object-fit: contain;
+      border-radius: 14px;
+    }
+
+    /* Summary Grid (Build tab) */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .summary-box {
+      background: var(--card-2);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .summary-k { font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 700; }
+    .summary-v { font-size: 13px; font-weight: 800; margin-top: 3px; word-break: break-word; }
+
+    /* Build Progress Timeline */
+    .timeline { display: flex; flex-direction: column; gap: 10px; }
+    .t-step {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .t-dot {
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      border: 2px solid var(--line-strong);
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      flex: 0 0 auto;
+    }
+    .t-step.active { color: var(--text); font-weight: 800; }
+    .t-step.active .t-dot {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: #a5b4fc;
+      animation: pulse 1.2s infinite;
+    }
+    .t-step.done { color: #34d399; }
+    .t-step.done .t-dot {
+      border-color: var(--ok);
+      background: var(--ok-soft);
+      color: #34d399;
+    }
+    .t-step.fail { color: #f87171; }
+    .t-step.fail .t-dot {
+      border-color: var(--bad);
+      background: var(--bad-soft);
+      color: #f87171;
+    }
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(99, 102, 241, 0.45); }
+      50% { box-shadow: 0 0 0 6px rgba(99, 102, 241, 0); }
+    }
+
+    /* Callout */
+    .callout {
+      border-radius: 12px;
+      padding: 11px 12px;
+      font-size: 12px;
+      line-height: 1.45;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+      color: var(--muted);
+    }
+    .callout.ok { background: var(--ok-soft); border-color: rgba(16, 185, 129, 0.35); color: #a7f3d0; }
+    .callout.warn { background: var(--warn-soft); border-color: rgba(245, 158, 11, 0.35); color: #fde68a; }
+    .callout.bad { background: var(--bad-soft); border-color: rgba(239, 68, 68, 0.35); color: #fecaca; }
+    html[data-theme="light"] .callout.ok { color: #065f46; }
+    html[data-theme="light"] .callout.warn { color: #92400e; }
+    html[data-theme="light"] .callout.bad { color: #991b1b; }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 720px;
+      z-index: 40;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 10px calc(8px + var(--safe-bottom));
+      background: color-mix(in srgb, var(--bg-elev) 92%, transparent);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-top: 1px solid var(--line);
+    }
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 4px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-btn.active {
+      color: #a5b4fc;
+      background: var(--accent-soft);
+    }
+    html[data-theme="light"] .nav-btn.active { color: var(--accent); }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 92dvh;
+      overflow-y: auto;
+      background: var(--bg-elev);
+      border: 1px solid var(--line-strong);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 24px 64px rgba(0,0,0,0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .modal-title { font-size: 16px; font-weight: 800; margin: 0; }
+
+    /* Phone Preview Frame */
+    .phone-wrap { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    .phone-frame {
+      width: 288px;
+      height: 540px;
+      border-radius: 34px;
+      border: 7px solid #1e293b;
+      background: #000;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+      position: relative;
+    }
+    .phone-frame.landscape { width: 420px; max-width: 100%; height: 245px; border-radius: 26px; }
+    .phone-status {
+      height: 26px;
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 700;
+      flex: 0 0 auto;
+    }
+    .phone-screen {
+      flex: 1;
+      position: relative;
+      background: #fff;
+      overflow: hidden;
+    }
+    .phone-screen iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+    .phone-splash {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 20px;
+      text-align: center;
+      transition: opacity 0.28s ease;
+    }
+    .phone-splash.hidden { opacity: 0; pointer-events: none; }
+    .phone-splash img { width: 76px; height: 76px; border-radius: 20px; object-fit: contain; }
+    .phone-nav {
+      height: 22px;
+      display: grid;
+      place-items: center;
+      flex: 0 0 auto;
+    }
+    .phone-pill {
+      width: 96px;
+      height: 4px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.65);
+    }
+    .phone-pill.dark { background: rgba(15,23,42,0.5); }
+
+    /* History List */
+    .history-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--card-2);
+    }
+    .history-item img {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      object-fit: cover;
+      flex: 0 0 auto;
+    }
+    .history-meta { flex: 1; min-width: 0; }
+    .history-name { font-size: 13.5px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: calc(78px + var(--safe-bottom));
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(148,163,184,0.3);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 420px) {
+      .color-grid { grid-template-columns: 1fr; }
+      .field-row { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top App Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="4"></rect>
+            <polygon points="10 9 16 12 10 15 10 9" fill="currentColor" stroke="none"></polygon>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">MyAPK Studio</div>
+          <div class="brand-sub">
+            <span class="dot-live" id="ghDot"></span>
+            <span id="ghSubLabel">GitHub not linked</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnHistory" title="Project History" aria-label="Project History">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+            <path d="M3 3v5h5"></path>
+            <path d="M12 7v5l4 2"></path>
+          </svg>
+        </button>
+        <button class="icon-btn primary" id="btnPreview" title="Live Mobile Preview" aria-label="Live Mobile Preview">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="6" y="2" width="12" height="20" rx="3"></rect>
+            <line x1="12" y1="18" x2="12.01" y2="18"></line>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnTheme" title="Toggle Dark/Light Theme" aria-label="Toggle Theme">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" id="themeIcon">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Step Tabs -->
+    <div class="step-strip" role="tablist" aria-label="Builder steps">
+      <button class="step-pill active" data-tab="source" role="tab">1. Source</button>
+      <button class="step-pill" data-tab="design" role="tab">2. Design</button>
+      <button class="step-pill" data-tab="settings" role="tab">3. Settings</button>
+      <button class="step-pill" data-tab="build" role="tab">4. Build</button>
+    </div>
+
+    <main class="main-scroll">
+      <!-- ==================== TAB 1: SOURCE ==================== -->
+      <section class="tab-panel active" id="panel-source">
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+              </div>
+              <div>
+                <h2 class="card-title">App Source</h2>
+                <p class="card-desc">Choose how your Android app gets its web content.</p>
+              </div>
+            </div>
+            <span class="badge accent" id="sourceBadge">HTML Editor</span>
+          </div>
+
+          <div class="mode-grid">
+            <button type="button" class="mode-card active" data-mode="editor">
+              <span class="mode-top">Paste HTML Code</span>
+              <span class="mode-sub">Built-in HTML/CSS/JS editor</span>
+            </button>
+            <button type="button" class="mode-card" data-mode="file">
+              <span class="mode-top">Upload index.html</span>
+              <span class="mode-sub">Single self-contained file</span>
+            </button>
+            <button type="button" class="mode-card" data-mode="zip">
+              <span class="mode-top">Upload .ZIP Project</span>
+              <span class="mode-sub">Multi-file HTML, CSS, JS, images</span>
+            </button>
+            <button type="button" class="mode-card" data-mode="url">
+              <span class="mode-top">Website URL</span>
+              <span class="mode-sub">Wrap any live HTTPS website</span>
+            </button>
+          </div>
+
+          <!-- Editor panel -->
+          <div id="src-editor" class="field">
+            <div class="label-row">
+              <label for="htmlEditor">Raw HTML / CSS / JS</label>
+              <span class="hint" id="editorStats">0 chars</span>
+            </div>
+            <textarea id="htmlEditor" class="textarea" spellcheck="false" placeholder="Paste your complete HTML code here..."></textarea>
+            <div class="btn-row">
+              <button type="button" class="btn secondary sm" id="btnLoadSample">Load Starter App</button>
+              <button type="button" class="btn secondary sm" id="btnClearEditor">Clear Code</button>
+            </div>
+          </div>
+
+          <!-- Single HTML Upload -->
+          <div id="src-file" style="display:none;" class="field">
+            <div class="dropzone" id="htmlDropzone">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              <div class="dropzone-title">Tap to pick an HTML file</div>
+              <div class="dropzone-sub" id="htmlFileStatus">Accepts .html or .htm</div>
+            </div>
+            <input type="file" id="htmlFileInput" class="hidden-input" accept=".html,.htm,text/html" />
+          </div>
+
+          <!-- ZIP Upload -->
+          <div id="src-zip" style="display:none;" class="field">
+            <div class="dropzone" id="zipDropzone">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 8v13H3V8"></path><path d="M1 3h22v5H1z"></path><path d="M10 12h4"></path></svg>
+              <div class="dropzone-title">Tap to upload web project .ZIP</div>
+              <div class="dropzone-sub" id="zipFileStatus">Must contain index.html (pure in-browser unzip, zero CDN)</div>
+            </div>
+            <input type="file" id="zipFileInput" class="hidden-input" accept=".zip,application/zip" />
+            <div id="zipFileList" class="file-list"></div>
+          </div>
+
+          <!-- URL Mode -->
+          <div id="src-url" style="display:none;" class="field">
+            <label for="siteUrlInput">Live Website URL</label>
+            <input type="url" id="siteUrlInput" class="input" placeholder="https://example.com" />
+            <div class="callout warn">
+              Website URL mode automatically enables <strong>INTERNET</strong> permission in the APK so your site loads online.
+            </div>
+          </div>
+        </div>
+
+        <!-- App Identity -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              </div>
+              <div>
+                <h2 class="card-title">App Identity</h2>
+                <p class="card-desc">Displayed on the launcher, app info, and APK filename.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="appNameInput">App Name</label>
+            <input type="text" id="appNameInput" class="input" maxlength="40" placeholder="My Utility App" value="My Utility App" />
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="packageIdInput">Package ID</label>
+              <span class="hint ok" id="pkgStatus">Valid format</span>
+            </div>
+            <input type="text" id="packageIdInput" class="input" placeholder="com.studio.myapp" value="com.studio.myapp" autocapitalize="none" spellcheck="false" />
+            <div class="hint">Unique Android ID using lowercase letters, digits, underscores, and dots (e.g., <code>com.studio.qrtool</code>).</div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="versionNameInput">Version Name</label>
+              <input type="text" id="versionNameInput" class="input" placeholder="1.0.0" value="1.0.0" />
+            </div>
+            <div class="field">
+              <label for="versionCodeInput">Version Code</label>
+              <input type="number" id="versionCodeInput" class="input" min="1" max="2100000000" value="1" />
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn primary block" data-goto="design">Next: Customize Design →</button>
+      </section>
+
+      <!-- ==================== TAB 2: DESIGN ==================== -->
+      <section class="tab-panel" id="panel-design">
+        <!-- App Icon Studio -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="18" height="18" rx="4"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              </div>
+              <div>
+                <h2 class="card-title">App Icon Customizer</h2>
+                <p class="card-desc">Auto-resized via Canvas to crisp 512×512 PNG.</p>
+              </div>
+            </div>
+            <span class="badge">512×512 PNG</span>
+          </div>
+
+          <div class="icon-studio">
+            <div class="icon-preview-box">
+              <div class="icon-preview-frame squircle" id="iconPreviewFrame">
+                <canvas id="iconCanvas" width="512" height="512"></canvas>
+              </div>
+            </div>
+            <div class="icon-controls">
+              <button type="button" class="btn secondary sm block" id="btnPickIcon">Upload Icon (PNG/JPG/WebP)</button>
+              <input type="file" id="iconFileInput" class="hidden-input" accept="image/png,image/jpeg,image/webp" />
+              <div class="seg" id="iconShapeSeg">
+                <button type="button" data-shape="circle">Circle</button>
+                <button type="button" data-shape="squircle" class="active">Squircle</button>
+                <button type="button" data-shape="rounded">Rounded</button>
+              </div>
+              <div class="color-pick-row" style="justify-content: space-between; background: var(--card-2); padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line);">
+                <span style="font-size:12px; font-weight:700; color:var(--muted);">Background</span>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <input type="color" id="iconBgColor" value="#0F172A" />
+                  <input type="text" class="hex-text" id="iconBgHex" value="#0F172A" style="width:68px;" />
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <div class="label-row">
+              <label for="iconPaddingRange">Icon Padding / Zoom</label>
+              <span class="hint" id="iconPaddingVal">10%</span>
+            </div>
+            <input type="range" id="iconPaddingRange" min="0" max="30" value="10" />
+          </div>
+        </div>
+
+        <!-- Theme & Colors -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+              </div>
+              <div>
+                <h2 class="card-title">Colors &amp; Theme Studio</h2>
+                <p class="card-desc">Applies natively to Android 7–15+ system bars.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="swatch-row" id="themeSwatches"></div>
+
+          <div class="color-grid">
+            <div class="color-tile">
+              <span>Primary Theme</span>
+              <div class="color-pick-row">
+                <input type="color" id="primaryColor" value="#6366F1" />
+                <input type="text" class="hex-text" id="primaryHex" value="#6366F1" />
+              </div>
+            </div>
+            <div class="color-tile">
+              <span>Status Bar</span>
+              <div class="color-pick-row">
+                <input type="color" id="statusBarColor" value="#0F172A" />
+                <input type="text" class="hex-text" id="statusBarHex" value="#0F172A" />
+              </div>
+            </div>
+            <div class="color-tile">
+              <span>Navigation Bar</span>
+              <div class="color-pick-row">
+                <input type="color" id="navBarColor" value="#0F172A" />
+                <input type="text" class="hex-text" id="navBarHex" value="#0F172A" />
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label">Status Bar Icon Style</span>
+            <div class="seg" id="statusIconSeg">
+              <button type="button" data-icons="light" class="active">Light Icons (for Dark Bar)</button>
+              <button type="button" data-icons="dark">Dark Icons (for Light Bar)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Splash Screen -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              </div>
+              <div>
+                <h2 class="card-title">Splash Screen</h2>
+                <p class="card-desc">Native launch overlay shown while your app starts.</p>
+              </div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="splashEnabled" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div id="splashFields" style="display:flex; flex-direction:column; gap:12px;">
+            <div class="splash-mini" id="splashMini">
+              <img id="splashMiniLogo" alt="Splash Logo Preview" />
+              <div id="splashMiniName" style="font-weight:800; font-size:15px;">My Utility App</div>
+              <div id="splashMiniTag" style="font-size:11.5px; opacity:0.78;">Built with MyAPK Studio</div>
+            </div>
+
+            <div class="field-row">
+              <div class="color-tile">
+                <span>Splash Background</span>
+                <div class="color-pick-row">
+                  <input type="color" id="splashBgColor" value="#0F172A" />
+                  <input type="text" class="hex-text" id="splashBgHex" value="#0F172A" />
+                </div>
+              </div>
+              <div class="color-tile">
+                <span>Text Color</span>
+                <div class="color-pick-row">
+                  <input type="color" id="splashTextColor" value="#F8FAFC" />
+                  <input type="text" class="hex-text" id="splashTextHex" value="#F8FAFC" />
+                </div>
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="splashTagline">Tagline / Loading Text (optional)</label>
+              <input type="text" id="splashTagline" class="input" maxlength="60" value="Built with MyAPK Studio" placeholder="e.g., Loading offline tools..." />
+            </div>
+
+            <div class="btn-row">
+              <button type="button" class="btn secondary sm" id="btnPickSplashLogo">Upload Custom Logo</button>
+              <button type="button" class="btn secondary sm" id="btnReuseIconLogo">Reuse App Icon</button>
+              <input type="file" id="splashLogoInput" class="hidden-input" accept="image/png,image/jpeg,image/webp" />
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="splashDurationRange">Splash Duration</label>
+                <span class="hint" id="splashDurationVal">1.5s</span>
+              </div>
+              <input type="range" id="splashDurationRange" min="500" max="4000" step="100" value="1500" />
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn primary block" data-goto="settings">Next: Display &amp; Permissions →</button>
+      </section>
+
+      <!-- ==================== TAB 3: SETTINGS ==================== -->
+      <section class="tab-panel" id="panel-settings">
+        <!-- Display & WebView -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51h.01a1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+              </div>
+              <div>
+                <h2 class="card-title">Display, WebView &amp; Controls</h2>
+                <p class="card-desc">Fine-tune native Android shell behavior.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="label">Screen Orientation</span>
+            <div class="seg" id="orientationSeg">
+              <button type="button" data-orient="auto">Auto</button>
+              <button type="button" data-orient="portrait" class="active">Portrait Only</button>
+              <button type="button" data-orient="landscape">Landscape</button>
+            </div>
+          </div>
+
+          <div class="toggle-list" id="displayToggleList"></div>
+        </div>
+
+        <!-- Permissions -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+              </div>
+              <div>
+                <h2 class="card-title">Android Permissions Manager</h2>
+                <p class="card-desc">Request only what your app actually needs.</p>
+              </div>
+            </div>
+            <span class="badge ok" id="privacyBadge">100% Offline</span>
+          </div>
+
+          <div class="toggle-list" id="permToggleList"></div>
+        </div>
+
+        <button type="button" class="btn primary block" data-goto="build">Next: Build Real APK →</button>
+      </section>
+
+      <!-- ==================== TAB 4: BUILD ==================== -->
+      <section class="tab-panel" id="panel-build">
+        <!-- App Summary -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <img id="summaryIcon" alt="App Icon" style="width:40px; height:40px; border-radius:12px; object-fit:cover; border:1px solid var(--line);" />
+              <div>
+                <h2 class="card-title" id="summaryName">My Utility App</h2>
+                <p class="card-desc" id="summaryPkg">com.studio.myapp · v1.0.0 (1)</p>
+              </div>
+            </div>
+            <button type="button" class="btn secondary sm" id="btnSaveProject">Save</button>
+          </div>
+
+          <div class="summary-grid" id="summaryGrid"></div>
+        </div>
+
+        <!-- GitHub Cloud Build Card -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path><polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline><line x1="12" y1="22.08" x2="12" y2="12"></line></svg>
+              </div>
+              <div>
+                <h2 class="card-title">Cloud APK Compiler (GitHub)</h2>
+                <p class="card-desc">Zero PC required. Compiles &amp; signs a real installable APK.</p>
+              </div>
+            </div>
+            <button type="button" class="btn secondary sm" id="btnOpenSetup">Setup</button>
+          </div>
+
+          <div id="ghStatusBox" class="callout">
+            Connect your GitHub repository and token once in <strong>Setup</strong>. Your token stays strictly inside this browser's <code>localStorage</code> and is only sent to <code>api.github.com</code>.
+          </div>
+
+          <button type="button" class="btn primary block" id="btnBuildApk">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M12 2v10"></path><path d="m16 8-4 4-4-4"></path><rect x="3" y="14" width="18" height="8" rx="3"></rect></svg>
+            Build Real APK
+          </button>
+
+          <!-- Live Build Progress -->
+          <div id="buildProgressCard" style="display:none; flex-direction:column; gap:12px; padding-top:6px; border-top:1px solid var(--line);">
+            <div class="label-row">
+              <strong style="font-size:13px;" id="buildStateTitle">Preparing build...</strong>
+              <span class="badge accent" id="buildTimer">0s</span>
+            </div>
+            <div class="timeline" id="buildTimeline">
+              <div class="t-step" data-stage="commit"><span class="t-dot">1</span>Committing config, icon &amp; assets</div>
+              <div class="t-step" data-stage="queued"><span class="t-dot">2</span>Queued on GitHub Actions</div>
+              <div class="t-step" data-stage="building"><span class="t-dot">3</span>Compiling Kotlin &amp; Gradle APK</div>
+              <div class="t-step" data-stage="signing"><span class="t-dot">4</span>Signing &amp; publishing Release</div>
+              <div class="t-step" data-stage="ready"><span class="t-dot">5</span>Ready — 1-Tap Download</div>
+            </div>
+            <div id="buildLogNote" class="hint"></div>
+            <div id="downloadArea" style="display:none; flex-direction:column; gap:8px;"></div>
+            <a id="runLink" href="#" target="_blank" rel="noopener" class="btn secondary sm block" style="display:none;">Open Workflow Run on GitHub</a>
+          </div>
+        </div>
+
+        <!-- Instant Local Exports -->
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title-wrap">
+              <div class="card-ico">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+              </div>
+              <div>
+                <h2 class="card-title">Instant Local Exports</h2>
+                <p class="card-desc">Test offline right away or export your config files.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button type="button" class="btn secondary sm" id="btnExportPwa">Export Offline PWA (.zip)</button>
+            <button type="button" class="btn secondary sm" id="btnDownloadConfig">app-config.json</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn secondary sm" id="btnDownloadIcon">Download 512×512 icon.png</button>
+            <button type="button" class="btn secondary sm" id="btnPreviewFromBuild">Live Phone Preview</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button type="button" class="nav-btn active" data-tab="source">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+        Source
+      </button>
+      <button type="button" class="nav-btn" data-tab="design">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path></svg>
+        Design
+      </button>
+      <button type="button" class="nav-btn" data-tab="settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+        Settings
+      </button>
+      <button type="button" class="nav-btn" data-tab="build">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M12 2v10"></path><path d="m16 8-4 4-4-4"></path><rect x="3" y="14" width="18" height="8" rx="3"></rect></svg>
+        Build
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL: GITHUB SETUP ==================== -->
+  <div class="modal-backdrop" id="setupModal" role="dialog" aria-modal="true" aria-labelledby="setupTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="setupTitle">GitHub Cloud Build Setup</h3>
+        <button type="button" class="icon-btn" data-close="setupModal" aria-label="Close">✕</button>
+      </div>
+      <div class="callout">
+        Stored <strong>only</strong> in this phone's browser <code>localStorage</code> and sent strictly to <code>api.github.com</code>.
+        For a Fine-Grained Token, grant <strong>Contents: Read &amp; write</strong> and <strong>Actions: Read &amp; write</strong> on this repo (or classic <code>repo</code> scope).
+      </div>
+      <div class="field">
+        <label for="ghOwner">GitHub Username or Org</label>
+        <input type="text" id="ghOwner" class="input" placeholder="e.g., octocat" autocapitalize="none" spellcheck="false" />
+      </div>
+      <div class="field">
+        <label for="ghRepo">Repository Name</label>
+        <input type="text" id="ghRepo" class="input" placeholder="e.g., myapk-studio" autocapitalize="none" spellcheck="false" />
+      </div>
+      <div class="field">
+        <label for="ghBranch">Branch (optional — auto-detected if empty)</label>
+        <input type="text" id="ghBranch" class="input" placeholder="main" autocapitalize="none" spellcheck="false" />
+      </div>
+      <div class="field">
+        <label for="ghToken">Personal Access Token</label>
+        <input type="password" id="ghToken" class="input" placeholder="github_pat_... or ghp_..." autocomplete="off" />
+      </div>
+      <div id="setupTestMsg" class="hint"></div>
+      <div class="btn-row">
+        <button type="button" class="btn secondary" id="btnTestGh">Test Connection</button>
+        <button type="button" class="btn primary" id="btnSaveGh">Save Setup</button>
+      </div>
+      <button type="button" class="btn danger sm" id="btnClearGh">Clear Saved Credentials</button>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: LIVE PREVIEW ==================== -->
+  <div class="modal-backdrop" id="previewModal" role="dialog" aria-modal="true" aria-labelledby="previewTitle">
+    <div class="modal" style="max-width: 470px;">
+      <div class="modal-head">
+        <h3 class="modal-title" id="previewTitle">Live Mobile Preview</h3>
+        <button type="button" class="icon-btn" data-close="previewModal" aria-label="Close">✕</button>
+      </div>
+      <div class="phone-wrap">
+        <div class="phone-frame" id="phoneFrame">
+          <div class="phone-status" id="phoneStatus">
+            <span>9:41</span>
+            <span>5G 100%</span>
+          </div>
+          <div class="phone-screen">
+            <div class="phone-splash hidden" id="phoneSplash">
+              <img id="phoneSplashImg" alt="Splash Logo" />
+              <div id="phoneSplashName" style="font-size:18px; font-weight:800;">App Name</div>
+              <div id="phoneSplashTag" style="font-size:12px; opacity:0.8;">Loading...</div>
+            </div>
+            <iframe id="previewIframe" sandbox="allow-scripts allow-forms allow-modals allow-popups"></iframe>
+          </div>
+          <div class="phone-nav" id="phoneNav">
+            <span class="phone-pill" id="phonePill"></span>
+          </div>
+        </div>
+        <div class="btn-row" style="width:100%;">
+          <button type="button" class="btn secondary sm" id="btnReplaySplash">Replay Splash</button>
+          <button type="button" class="btn secondary sm" data-close="previewModal">Close Preview</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: HISTORY ==================== -->
+  <div class="modal-backdrop" id="historyModal" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 class="modal-title" id="historyTitle">Saved App Projects</h3>
+        <button type="button" class="icon-btn" data-close="historyModal" aria-label="Close">✕</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn primary sm" id="btnHistorySaveNew">+ Save Current</button>
+        <button type="button" class="btn secondary sm" id="btnHistoryExport">Export Backup</button>
+        <button type="button" class="btn secondary sm" id="btnHistoryImport">Import Backup</button>
+        <input type="file" id="historyImportInput" class="hidden-input" accept=".json,application/json" />
+      </div>
+      <div id="historyList" style="display:flex; flex-direction:column; gap:8px;"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const SAMPLE_HTML = `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Utility App</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; padding: 20px; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 18px; margin-bottom: 14px; }
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    p { margin: 0; color: #94a3b8; font-size: 14px; line-height: 1.5; }
+    button { background: #6366f1; color: #fff; border: 0; padding: 11px 16px; border-radius: 12px; font-weight: 700; cursor: pointer; margin-top: 12px; }
+    .big { font-size: 32px; font-weight: 800; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Hello Android!</h1>
+    <p>Edit this HTML right inside MyAPK Studio and build a real signed APK in minutes.</p>
+  </div>
+  <div class="card">
+    <div>Offline Tap Counter</div>
+    <div class="big" id="c">0</div>
+    <button id="b">+1 Tap</button>
+    <button id="d" style="background:#10b981; margin-left:8px;">Save Note (.txt)</button>
+  </div>
+  <script>
+    let n = parseInt(localStorage.getItem('demo_n') || '0', 10) || 0;
+    document.getElementById('c').textContent = n;
+    document.getElementById('b').onclick = () => {
+      n++; localStorage.setItem('demo_n', n);
+      document.getElementById('c').textContent = n;
+      if (window.MyAPKBridge) MyAPKBridge.vibrate(25);
+    };
+    document.getElementById('d').onclick = () => {
+      const blob = new Blob(['Counter value: ' + n], { type: 'text/plain' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'counter-note.txt';
+      a.click();
+    };
+  <\/script>
+</body>
+</html>`;
+
+      const THEME_PRESETS = [
+        { name: 'Midnight', primary: '#6366F1', status: '#0F172A', nav: '#0F172A', icons: 'light', splashBg: '#0F172A', splashText: '#F8FAFC' },
+        { name: 'Emerald', primary: '#10B981', status: '#064E3B', nav: '#022C22', icons: 'light', splashBg: '#022C22', splashText: '#ECFDF5' },
+        { name: 'Coral', primary: '#F43F5E', status: '#1F1220', nav: '#1F1220', icons: 'light', splashBg: '#1F1220', splashText: '#FFF1F2' },
+        { name: 'Ocean', primary: '#0EA5E9', status: '#0C4A6E', nav: '#082F49', icons: 'light', splashBg: '#082F49', splashText: '#F0F9FF' },
+        { name: 'Pure Light', primary: '#4F46E5', status: '#FFFFFF', nav: '#F8FAFC', icons: 'dark', splashBg: '#FFFFFF', splashText: '#0F172A' },
+        { name: 'AMOLED', primary: '#8B5CF6', status: '#000000', nav: '#000000', icons: 'light', splashBg: '#000000', splashText: '#FFFFFF' },
+      ];
+
+      const DISPLAY_TOGGLES = [
+        { key: 'fullscreen', name: 'Fullscreen / Hide Status Bar', sub: 'Immersive mode with swipe-to-reveal bars.' },
+        { key: 'keepScreenOn', name: 'Keep Screen On', sub: 'Prevents display sleep while app is open.' },
+        { key: 'pullToRefresh', name: 'Pull-to-Refresh', sub: 'Swipe down at the top to reload the page.' },
+        { key: 'pinchToZoom', name: 'Pinch-to-Zoom', sub: 'Allows two-finger zoom inside WebView.' },
+        { key: 'javascriptEnabled', name: 'Enable JavaScript', sub: 'Required for interactive web apps and tools.' },
+        { key: 'domStorageEnabled', name: 'LocalStorage / Offline Persistence', sub: 'Saves app state, drafts, and offline data.' },
+        { key: 'fileAccessEnabled', name: 'File Upload & Download Support', sub: 'Handles file pickers, blob & data downloads.' },
+        { key: 'openExternalLinks', name: 'Open External Links in Chrome', sub: 'Launches third-party links outside the app.' },
+        { key: 'doubleTapBackToExit', name: 'Double-Tap Back to Exit', sub: 'Prevents accidental app closure on back gesture.' },
+      ];
+
+      const PERM_TOGGLES = [
+        { key: 'offlineOnly', name: '100% Offline Mode', sub: 'Removes INTERNET permission for pure privacy.' },
+        { key: 'camera', name: 'Camera', sub: 'Enables camera capture & QR/photo scanning.' },
+        { key: 'microphone', name: 'Microphone', sub: 'Enables audio recording and WebRTC mic.' },
+        { key: 'storage', name: 'Storage / Media', sub: 'Supports legacy Android 7–9 file saves.' },
+        { key: 'location', name: 'Location (GPS)', sub: 'Allows navigator.geolocation access.' },
+        { key: 'vibration', name: 'Vibration', sub: 'Haptic feedback via JS/native bridge.' },
+      ];
+
+      const STORAGE_KEYS = {
+        gh: 'myapk_studio_gh_v1',
+        history: 'myapk_studio_history_v1',
+        theme: 'myapk_studio_ui_theme_v1',
+        draft: 'myapk_studio_draft_v1',
+      };
+
+      const state = {
+        sourceUiMode: 'editor', // editor | file | zip | url
+        htmlCode: SAMPLE_HTML,
+        uploadedHtmlName: '',
+        uploadedHtmlContent: '',
+        zipName: '',
+        zipFiles: [], // [{ path: 'index.html', bytes: Uint8Array }]
+        sourceUrl: '',
+        appName: 'My Utility App',
+        packageId: 'com.studio.myapp',
+        packageEdited: false,
+        versionName: '1.0.0',
+        versionCode: 1,
+        icon: {
+          shape: 'squircle',
+          bgColor: '#0F172A',
+          padding: 10,
+          sourceDataUrl: null, // original uploaded image
+          png512DataUrl: null, // rendered 512x512 PNG
+        },
+        theme: {
+          primaryColor: '#6366F1',
+          statusBarColor: '#0F172A',
+          navigationBarColor: '#0F172A',
+          statusBarIcons: 'light',
+        },
+        splash: {
+          enabled: true,
+          bgColor: '#0F172A',
+          textColor: '#F8FAFC',
+          tagline: 'Built with MyAPK Studio',
+          durationMs: 1500,
+          useCustomLogo: false,
+          customLogoDataUrl: null,
+        },
+        display: {
+          orientation: 'portrait',
+          fullscreen: false,
+          keepScreenOn: false,
+          pullToRefresh: true,
+          pinchToZoom: false,
+          javascriptEnabled: true,
+          domStorageEnabled: true,
+          fileAccessEnabled: true,
+          openExternalLinks: true,
+          doubleTapBackToExit: true,
+        },
+        permissions: {
+          offlineOnly: true,
+          camera: false,
+          microphone: false,
+          storage: true,
+          location: false,
+          vibration: true,
+        },
+      };
+
+      let iconImageObj = null;
+      let splashTimer = null;
+      let buildTimerInterval = null;
+      let isBuilding = false;
+
+      const $ = (id) => document.getElementById(id);
+
+      function toast(msg) {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      function normalizeHex(val, fallback) {
+        const s = String(val || '').trim();
+        if (/^#[0-9a-fA-F]{6}$/.test(s)) return s.toUpperCase();
+        if (/^#[0-9a-fA-F]{3}$/.test(s)) {
+          return ('#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3]).toUpperCase();
+        }
+        return fallback;
+      }
+
+      function isLightHex(hex) {
+        const c = normalizeHex(hex, '#0F172A').slice(1);
+        const r = parseInt(c.slice(0, 2), 16);
+        const g = parseInt(c.slice(2, 4), 16);
+        const b = parseInt(c.slice(4, 6), 16);
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.58;
+      }
+
+      function sanitizePkgFromName(name) {
+        const slug = String(name || 'myapp')
+          .toLowerCase()
+          .replace(/[^a-z0-9]/g, '')
+          .slice(0, 20) || 'myapp';
+        const safe = /^[0-9]/.test(slug) ? 'app' + slug : slug;
+        return 'com.studio.' + safe;
+      }
+
+      function isValidPkg(pkg) {
+        return /^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$/.test(String(pkg || '').trim());
+      }
+
+      function sanitizeSlug(name) {
+        return String(name || 'MyApp').trim().replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 48) || 'MyApp';
+      }
+
+      function bytesToBase64(bytes) {
+        let bin = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(bin);
+      }
+
+      function utf8Bytes(str) {
+        return new TextEncoder().encode(str);
+      }
+
+      function dataUrlToBase64(dataUrl) {
+        const idx = dataUrl.indexOf(',');
+        return idx >= 0 ? dataUrl.slice(idx + 1) : dataUrl;
+      }
+
+      function dataUrlToBytes(dataUrl) {
+        const bin = atob(dataUrlToBase64(dataUrl));
+        const out = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+        return out;
+      }
+
+      function fmtBytes(n) {
+        if (n < 1024) return n + ' B';
+        if (n < 1024 * 1024) return (n / 1024).toFixed(1) + ' KB';
+        return (n / (1024 * 1024)).toFixed(2) + ' MB';
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/[&<>"']/g, (c) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[c]);
+      }
+
+      /* ============ PURE-JS ZIP READER (STORE + DEFLATE-RAW) ============ */
+      async function readZipArchive(arrayBuffer) {
+        const view = new DataView(arrayBuffer);
+        const bytes = new Uint8Array(arrayBuffer);
+
+        // Locate End of Central Directory (EOCD)
+        let eocdOffset = -1;
+        const minOffset = Math.max(0, bytes.length - 65557);
+        for (let i = bytes.length - 22; i >= minOffset; i--) {
+          if (view.getUint32(i, true) === 0x06054b50) {
+            eocdOffset = i;
+            break;
+          }
+        }
+        if (eocdOffset < 0) throw new Error('Invalid ZIP file (missing directory header).');
+
+        const totalEntries = view.getUint16(eocdOffset + 10, true);
+        const cdOffset = view.getUint32(eocdOffset + 16, true);
+        const decoder = new TextDecoder('utf-8');
+
+        let ptr = cdOffset;
+        const entries = [];
+
+        for (let i = 0; i < totalEntries; i++) {
+          if (view.getUint32(ptr, true) !== 0x02014b50) break;
+          const method = view.getUint16(ptr + 10, true);
+          const compSize = view.getUint32(ptr + 20, true);
+          const uncompSize = view.getUint32(ptr + 24, true);
+          const nameLen = view.getUint16(ptr + 28, true);
+          const extraLen = view.getUint16(ptr + 30, true);
+          const commentLen = view.getUint16(ptr + 32, true);
+          const localOffset = view.getUint32(ptr + 42, true);
+          const rawName = decoder.decode(bytes.subarray(ptr + 46, ptr + 46 + nameLen));
+          ptr += 46 + nameLen + extraLen + commentLen;
+
+          const cleanPath = rawName.replace(/\\/g, '/').replace(/^\/+/, '');
+          if (!cleanPath || cleanPath.endsWith('/') || cleanPath.includes('__MACOSX/') || cleanPath.includes('..')) {
+            continue;
+          }
+          if (view.getUint32(localOffset, true) !== 0x04034b50) continue;
+          const lfNameLen = view.getUint16(localOffset + 26, true);
+          const lfExtraLen = view.getUint16(localOffset + 28, true);
+          const dataStart = localOffset + 30 + lfNameLen + lfExtraLen;
+          const compData = bytes.subarray(dataStart, dataStart + compSize);
+
+          let outBytes;
+          if (method === 0) {
+            outBytes = compData.slice();
+          } else if (method === 8) {
+            if (typeof DecompressionStream === 'undefined') {
+              throw new Error('Your browser does not support DecompressionStream. Please use Chrome 80+ or upload an uncompressed ZIP.');
+            }
+            const ds = new DecompressionStream('deflate-raw');
+            const stream = new Blob([compData]).stream().pipeThrough(ds);
+            const buf = await new Response(stream).arrayBuffer();
+            outBytes = new Uint8Array(buf);
+          } else {
+            throw new Error(`Unsupported ZIP compression method (${method}) for ${cleanPath}`);
+          }
+
+          entries.push({ path: cleanPath, bytes: outBytes, size: uncompSize || outBytes.length });
+        }
+
+        // Strip single wrapping top-level folder if all files share it
+        const firstSegments = new Set(entries.map((e) => e.path.includes('/') ? e.path.split('/')[0] : ''));
+        if (firstSegments.size === 1) {
+          const [only] = firstSegments;
+          if (only && !entries.some((e) => e.path === 'index.html')) {
+            entries.forEach((e) => {
+              e.path = e.path.slice(only.length + 1);
+            });
+          }
+        }
+
+        return entries;
+      }
+
+      /* ============ PURE-JS ZIP WRITER (STORE, CRC32) ============ */
+      const CRC_TABLE = (() => {
+        const t = new Uint32Array(256);
+        for (let i = 0; i < 256; i++) {
+          let c = i;
+          for (let j = 0; j < 8; j++) c = (c & 1) ? (0xedb88320 ^ (c >>> 1)) : (c >>> 1);
+          t[i] = c >>> 0;
+        }
+        return t;
+      })();
+
+      function crc32(data) {
+        let crc = 0xffffffff;
+        for (let i = 0; i < data.length; i++) crc = CRC_TABLE[(crc ^ data[i]) & 0xff] ^ (crc >>> 8);
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+
+      function buildZipBlob(files) {
+        const enc = new TextEncoder();
+        const localParts = [];
+        const centralParts = [];
+        let offset = 0;
+
+        for (const f of files) {
+          const nameBytes = enc.encode(f.path);
+          const data = f.bytes;
+          const crc = crc32(data);
+
+          const lf = new Uint8Array(30 + nameBytes.length);
+          const lfv = new DataView(lf.buffer);
+          lfv.setUint32(0, 0x04034b50, true);
+          lfv.setUint16(4, 20, true);
+          lfv.setUint16(6, 0x0800, true); // UTF-8
+          lfv.setUint16(8, 0, true); // STORE
+          lfv.setUint32(14, crc, true);
+          lfv.setUint32(18, data.length, true);
+          lfv.setUint32(22, data.length, true);
+          lfv.setUint16(26, nameBytes.length, true);
+          lf.set(nameBytes, 30);
+
+          localParts.push(lf, data);
+
+          const cd = new Uint8Array(46 + nameBytes.length);
+          const cdv = new DataView(cd.buffer);
+          cdv.setUint32(0, 0x02014b50, true);
+          cdv.setUint16(4, 20, true);
+          cdv.setUint16(6, 20, true);
+          cdv.setUint16(8, 0x0800, true);
+          cdv.setUint16(10, 0, true);
+          cdv.setUint32(16, crc, true);
+          cdv.setUint32(20, data.length, true);
+          cdv.setUint32(24, data.length, true);
+          cdv.setUint16(28, nameBytes.length, true);
+          cdv.setUint32(42, offset, true);
+          cd.set(nameBytes, 46);
+          centralParts.push(cd);
+
+          offset += lf.length + data.length;
+        }
+
+        const cdSize = centralParts.reduce((s, p) => s + p.length, 0);
+        const eocd = new Uint8Array(22);
+        const ev = new DataView(eocd.buffer);
+        ev.setUint32(0, 0x06054b50, true);
+        ev.setUint16(8, files.length, true);
+        ev.setUint16(10, files.length, true);
+        ev.setUint32(12, cdSize, true);
+        ev.setUint32(16, offset, true);
+
+        return new Blob([...localParts, ...centralParts, eocd], { type: 'application/zip' });
+      }
+
+      /* ============ CANVAS ICON RENDERER ============ */
+      function renderIconCanvas() {
+        const canvas = $('iconCanvas');
+        const ctx = canvas.getContext('2d');
+        const size = 512;
+        ctx.clearRect(0, 0, size, size);
+
+        // Background
+        ctx.fillStyle = state.icon.bgColor;
+        ctx.fillRect(0, 0, size, size);
+
+        const padPct = Math.max(0, Math.min(30, Number(state.icon.padding) || 0));
+        const inner = Math.round(size * (1 - (padPct / 100) * 1.4));
+        const offset = Math.round((size - inner) / 2);
+
+        if (iconImageObj) {
+          // Center-crop image into square
+          const iw = iconImageObj.naturalWidth || iconImageObj.width;
+          const ih = iconImageObj.naturalHeight || iconImageObj.height;
+          const sq = Math.min(iw, ih);
+          const sx = Math.round((iw - sq) / 2);
+          const sy = Math.round((ih - sq) / 2);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(iconImageObj, sx, sy, sq, sq, offset, offset, inner, inner);
+        } else {
+          // Crisp default studio icon artwork
+          ctx.fillStyle = state.theme.primaryColor;
+          roundRect(ctx, offset + 28, offset + 28, inner - 56, inner - 56, Math.round(inner * 0.2));
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+          ctx.lineWidth = Math.max(10, Math.round(inner * 0.045));
+          roundRect(ctx, offset + inner * 0.24, offset + inner * 0.24, inner * 0.52, inner * 0.52, Math.round(inner * 0.11));
+          ctx.stroke();
+
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.moveTo(offset + inner * 0.43, offset + inner * 0.37);
+          ctx.lineTo(offset + inner * 0.65, offset + inner * 0.50);
+          ctx.lineTo(offset + inner * 0.43, offset + inner * 0.63);
+          ctx.closePath();
+          ctx.fill();
+        }
+
+        state.icon.png512DataUrl = canvas.toDataURL('image/png');
+        $('iconPreviewFrame').className = 'icon-preview-frame ' + state.icon.shape;
+        $('summaryIcon').src = state.icon.png512DataUrl;
+        updateSplashPreview();
+      }
+
+      function roundRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      function loadImageToCanvas(file, maxDim, cb) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            if (maxDim) {
+              const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+              const c = document.createElement('canvas');
+              c.width = Math.max(1, Math.round(img.width * scale));
+              c.height = Math.max(1, Math.round(img.height * scale));
+              c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+              cb(img, c.toDataURL('image/png'));
+            } else {
+              cb(img, reader.result);
+            }
+          };
+          img.onerror = () => toast('Could not decode image file.');
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* ============ CONFIG BUILDER ============ */
+      function getConfigObject() {
+        const apiMode = state.sourceUiMode === 'url' ? 'url' : (state.sourceUiMode === 'zip' ? 'zip' : 'html');
+        const offlineOnly = apiMode === 'url' ? false : !!state.permissions.offlineOnly;
+        return {
+          schemaVersion: 1,
+          appName: state.appName.trim() || 'My Utility App',
+          packageId: state.packageId.trim() || 'com.studio.myapp',
+          versionName: state.versionName.trim() || '1.0.0',
+          versionCode: Math.max(1, parseInt(state.versionCode, 10) || 1),
+          source: {
+            mode: apiMode,
+            url: apiMode === 'url' ? normalizeUrl(state.sourceUrl) : '',
+            entryFile: 'index.html',
+            assetsDir: 'assets',
+          },
+          icon: {
+            shape: state.icon.shape,
+            bgColor: state.icon.bgColor,
+            padding: Number(state.icon.padding) || 0,
+          },
+          theme: {
+            primaryColor: state.theme.primaryColor,
+            statusBarColor: state.theme.statusBarColor,
+            navigationBarColor: state.theme.navigationBarColor,
+            statusBarIcons: state.theme.statusBarIcons,
+          },
+          splash: {
+            enabled: !!state.splash.enabled,
+            bgColor: state.splash.bgColor,
+            textColor: state.splash.textColor,
+            tagline: state.splash.tagline,
+            durationMs: Math.max(500, Math.min(4000, Number(state.splash.durationMs) || 1500)),
+            useCustomLogo: !!(state.splash.useCustomLogo && state.splash.customLogoDataUrl),
+          },
+          display: { ...state.display },
+          permissions: {
+            ...state.permissions,
+            offlineOnly,
+          },
+        };
+      }
+
+      function normalizeUrl(u) {
+        const t = String(u || '').trim();
+        if (!t) return '';
+        if (/^https?:\/\//i.test(t)) return t;
+        return 'https://' + t;
+      }
+
+      function getCurrentHtmlContent() {
+        if (state.sourceUiMode === 'file') return state.uploadedHtmlContent;
+        if (state.sourceUiMode === 'zip') {
+          const entry = state.zipFiles.find((f) => f.path.toLowerCase() === 'index.html');
+          return entry ? new TextDecoder('utf-8').decode(entry.bytes) : '';
+        }
+        return state.htmlCode;
+      }
+
+      function getAssetsToCommit() {
+        if (state.sourceUiMode === 'url') return [];
+        if (state.sourceUiMode === 'zip') {
+          return state.zipFiles.map((f) => ({
+            path: 'assets/' + f.path,
+            base64: bytesToBase64(f.bytes),
+          }));
+        }
+        const html = getCurrentHtmlContent();
+        return [{ path: 'assets/index.html', base64: bytesToBase64(utf8Bytes(html)) }];
+      }
+
+      /* ============ UI SYNC ============ */
+      function switchTab(name) {
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.toggle('active', p.id === 'panel-' + name));
+        document.querySelectorAll('.step-pill, .nav-btn').forEach((b) => b.classList.toggle('active', b.dataset.tab === name));
+        if (name === 'build') updateSummary();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function setSourceMode(mode) {
+        state.sourceUiMode = mode;
+        document.querySelectorAll('.mode-card').forEach((c) => c.classList.toggle('active', c.dataset.mode === mode));
+        ['editor', 'file', 'zip', 'url'].forEach((m) => {
+          $('src-' + m).style.display = m === mode ? 'flex' : 'none';
+        });
+        const labels = { editor: 'HTML Editor', file: 'Single HTML', zip: 'ZIP Project', url: 'Website URL' };
+        $('sourceBadge').textContent = labels[mode];
+        renderPermissionToggles();
+        updateSummary();
+      }
+
+      function bindColorPair(pickerId, hexId, getter, setter, after) {
+        const picker = $(pickerId);
+        const hex = $(hexId);
+        picker.value = getter();
+        hex.value = getter();
+        picker.addEventListener('input', () => {
+          const val = normalizeHex(picker.value, getter());
+          hex.value = val;
+          setter(val);
+          if (after) after(val);
+          updateSummary();
+        });
+        hex.addEventListener('change', () => {
+          const val = normalizeHex(hex.value, getter());
+          hex.value = val;
+          picker.value = val;
+          setter(val);
+          if (after) after(val);
+          updateSummary();
+        });
+      }
+
+      function renderSwatches() {
+        const row = $('themeSwatches');
+        row.innerHTML = '';
+        THEME_PRESETS.forEach((p) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'swatch-btn';
+          btn.innerHTML = `<span class="swatch-dots"><i style="background:${p.primary}"></i><i style="background:${p.status}"></i><i style="background:${p.nav}"></i></span>${p.name}`;
+          btn.onclick = () => {
+            state.theme.primaryColor = p.primary;
+            state.theme.statusBarColor = p.status;
+            state.theme.navigationBarColor = p.nav;
+            state.theme.statusBarIcons = p.icons;
+            state.splash.bgColor = p.splashBg;
+            state.splash.textColor = p.splashText;
+            state.icon.bgColor = p.status;
+            syncColorInputs();
+            renderIconCanvas();
+            updateSummary();
+            toast(`Applied ${p.name} theme`);
+          };
+          row.appendChild(btn);
+        });
+      }
+
+      function syncColorInputs() {
+        const pairs = [
+          ['primaryColor', 'primaryHex', state.theme.primaryColor],
+          ['statusBarColor', 'statusBarHex', state.theme.statusBarColor],
+          ['navBarColor', 'navBarHex', state.theme.navigationBarColor],
+          ['splashBgColor', 'splashBgHex', state.splash.bgColor],
+          ['splashTextColor', 'splashTextHex', state.splash.textColor],
+          ['iconBgColor', 'iconBgHex', state.icon.bgColor],
+        ];
+        pairs.forEach(([pid, hid, val]) => { $(pid).value = val; $(hid).value = val; });
+        document.querySelectorAll('#statusIconSeg button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.icons === state.theme.statusBarIcons);
+        });
+        updateSplashPreview();
+      }
+
+      function updateSplashPreview() {
+        const box = $('splashMini');
+        box.style.background = state.splash.bgColor;
+        box.style.color = state.splash.textColor;
+        $('splashMiniLogo').src = (state.splash.useCustomLogo && state.splash.customLogoDataUrl)
+          ? state.splash.customLogoDataUrl
+          : (state.icon.png512DataUrl || '');
+        $('splashMiniName').textContent = state.appName || 'My Utility App';
+        $('splashMiniTag').textContent = state.splash.tagline || '';
+        $('splashMiniTag').style.display = state.splash.tagline ? 'block' : 'none';
+        $('splashFields').style.display = state.splash.enabled ? 'flex' : 'none';
+      }
+
+      function renderDisplayToggles() {
+        const container = $('displayToggleList');
+        container.innerHTML = '';
+        DISPLAY_TOGGLES.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'toggle-row';
+          row.innerHTML = `
+            <div class="toggle-info">
+              <div class="toggle-name">${item.name}</div>
+              <div class="toggle-sub">${item.sub}</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" ${state.display[item.key] ? 'checked' : ''} data-dkey="${item.key}" />
+              <span class="slider"></span>
+            </label>`;
+          row.querySelector('input').addEventListener('change', (e) => {
+            state.display[item.key] = e.target.checked;
+            updateSummary();
+          });
+          container.appendChild(row);
+        });
+      }
+
+      function renderPermissionToggles() {
+        const container = $('permToggleList');
+        container.innerHTML = '';
+        const isUrl = state.sourceUiMode === 'url';
+        PERM_TOGGLES.forEach((item) => {
+          const checked = item.key === 'offlineOnly' ? (isUrl ? false : !!state.permissions.offlineOnly) : !!state.permissions[item.key];
+          const disabled = item.key === 'offlineOnly' && isUrl;
+          const row = document.createElement('div');
+          row.className = 'toggle-row';
+          row.innerHTML = `
+            <div class="toggle-info">
+              <div class="toggle-name">${item.name}</div>
+              <div class="toggle-sub">${disabled ? 'Unavailable in Website URL mode (INTERNET required).' : item.sub}</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''} data-pkey="${item.key}" />
+              <span class="slider"></span>
+            </label>`;
+          row.querySelector('input').addEventListener('change', (e) => {
+            state.permissions[item.key] = e.target.checked;
+            updatePrivacyBadge();
+            updateSummary();
+          });
+          container.appendChild(row);
+        });
+        updatePrivacyBadge();
+      }
+
+      function updatePrivacyBadge() {
+        const offline = state.sourceUiMode !== 'url' && state.permissions.offlineOnly;
+        const b = $('privacyBadge');
+        b.textContent = offline ? '100% Offline' : 'Online Mode';
+        b.className = 'badge ' + (offline ? 'ok' : 'accent');
+      }
+
+      function updateSummary() {
+        const cfg = getConfigObject();
+        $('summaryName').textContent = cfg.appName;
+        $('summaryPkg').textContent = `${cfg.packageId} · v${cfg.versionName} (${cfg.versionCode})`;
+        const enabledPerms = [];
+        if (!cfg.permissions.offlineOnly) enabledPerms.push('Internet');
+        if (cfg.permissions.camera) enabledPerms.push('Camera');
+        if (cfg.permissions.microphone) enabledPerms.push('Mic');
+        if (cfg.permissions.storage) enabledPerms.push('Storage');
+        if (cfg.permissions.location) enabledPerms.push('GPS');
+        if (cfg.permissions.vibration) enabledPerms.push('Vibrate');
+
+        const sourceLabel = state.sourceUiMode === 'url'
+          ? (cfg.source.url || 'No URL set')
+          : state.sourceUiMode === 'zip'
+            ? `${state.zipFiles.length} ZIP files`
+            : state.sourceUiMode === 'file'
+              ? (state.uploadedHtmlName || 'No file selected')
+              : `${fmtBytes(utf8Bytes(state.htmlCode).length)} HTML`;
+
+        const items = [
+          ['Source', sourceLabel],
+          ['Privacy', cfg.permissions.offlineOnly ? '100% Offline' : 'Online'],
+          ['Orientation', cfg.display.orientation],
+          ['Splash', cfg.splash.enabled ? `${(cfg.splash.durationMs / 1000).toFixed(1)}s ON` : 'Disabled'],
+          ['APK File', `${sanitizeSlug(cfg.appName)}-v${cfg.versionName}.apk`],
+          ['Permissions', enabledPerms.length ? enabledPerms.join(', ') : 'None'],
+        ];
+        $('summaryGrid').innerHTML = items.map(([k, v]) => `
+          <div class="summary-box">
+            <div class="summary-k">${escapeHtml(k)}</div>
+            <div class="summary-v">${escapeHtml(v)}</div>
+          </div>`).join('');
+      }
+
+      function syncAllControlsFromState() {
+        $('appNameInput').value = state.appName;
+        $('packageIdInput').value = state.packageId;
+        $('versionNameInput').value = state.versionName;
+        $('versionCodeInput').value = state.versionCode;
+        $('htmlEditor').value = state.htmlCode;
+        $('editorStats').textContent = state.htmlCode.length.toLocaleString() + ' chars';
+        $('siteUrlInput').value = state.sourceUrl;
+        $('splashEnabled').checked = !!state.splash.enabled;
+        $('splashTagline').value = state.splash.tagline;
+        $('splashDurationRange').value = state.splash.durationMs;
+        $('splashDurationVal').textContent = (state.splash.durationMs / 1000).toFixed(1) + 's';
+        $('iconPaddingRange').value = state.icon.padding;
+        $('iconPaddingVal').textContent = state.icon.padding + '%';
+
+        document.querySelectorAll('#iconShapeSeg button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.shape === state.icon.shape);
+        });
+        document.querySelectorAll('#orientationSeg button').forEach((b) => {
+          b.classList.toggle('active', b.dataset.orient === state.display.orientation);
+        });
+
+        validatePkgField();
+        syncColorInputs();
+        setSourceMode(state.sourceUiMode);
+        renderDisplayToggles();
+        renderPermissionToggles();
+        renderIconCanvas();
+        updateSummary();
+      }
+
+      function validatePkgField() {
+        const ok = isValidPkg(state.packageId);
+        const st = $('pkgStatus');
+        st.textContent = ok ? 'Valid format' : 'Invalid format';
+        st.className = 'hint ' + (ok ? 'ok' : 'err');
+        return ok;
+      }
+
+      /* ============ LIVE PREVIEW MODAL ============ */
+      function buildPreviewSrcDoc() {
+        if (state.sourceUiMode === 'zip' && state.zipFiles.length) {
+          const entry = state.zipFiles.find((f) => f.path.toLowerCase() === 'index.html');
+          if (!entry) return '<h3>No index.html found in ZIP.</h3>';
+          let html = new TextDecoder('utf-8').decode(entry.bytes);
+          // Inline sibling CSS & JS for accurate local preview
+          html = html.replace(/<link[^>]+href=["']([^"']+\.css)["'][^>]*>/gi, (m, href) => {
+            const clean = href.replace(/^\.?\//, '');
+            const f = state.zipFiles.find((x) => x.path.toLowerCase() === clean.toLowerCase());
+            return f ? `<style>${new TextDecoder('utf-8').decode(f.bytes)}</style>` : m;
+          });
+          html = html.replace(/<script[^>]+src=["']([^"']+\.js)["'][^>]*><\/script>/gi, (m, src) => {
+            const clean = src.replace(/^\.?\//, '');
+            const f = state.zipFiles.find((x) => x.path.toLowerCase() === clean.toLowerCase());
+            return f ? `<script>${new TextDecoder('utf-8').decode(f.bytes)}<\/script>` : m;
+          });
+          return html;
+        }
+        return getCurrentHtmlContent() || '<html><body style="font-family:sans-serif;padding:24px;">No HTML loaded yet.</body></html>';
+      }
+
+      function openPreview() {
+        const frame = $('phoneFrame');
+        frame.classList.toggle('landscape', state.display.orientation === 'landscape');
+
+        const status = $('phoneStatus');
+        status.style.display = state.display.fullscreen ? 'none' : 'flex';
+        status.style.background = state.theme.statusBarColor;
+        status.style.color = state.theme.statusBarIcons === 'dark' ? '#0F172A' : '#F8FAFC';
+
+        const nav = $('phoneNav');
+        nav.style.display = state.display.fullscreen ? 'none' : 'grid';
+        nav.style.background = state.theme.navigationBarColor;
+        $('phonePill').className = 'phone-pill' + (isLightHex(state.theme.navigationBarColor) ? ' dark' : '');
+
+        const iframe = $('previewIframe');
+        if (state.sourceUiMode === 'url') {
+          const url = normalizeUrl(state.sourceUrl);
+          iframe.removeAttribute('srcdoc');
+          iframe.src = url || 'about:blank';
+        } else {
+          iframe.removeAttribute('src');
+          iframe.srcdoc = buildPreviewSrcDoc();
+        }
+
+        $('previewModal').classList.add('open');
+        playPreviewSplash();
+      }
+
+      function playPreviewSplash() {
+        clearTimeout(splashTimer);
+        const splash = $('phoneSplash');
+        if (!state.splash.enabled) {
+          splash.classList.add('hidden');
+          return;
+        }
+        splash.style.background = state.splash.bgColor;
+        splash.style.color = state.splash.textColor;
+        $('phoneSplashImg').src = (state.splash.useCustomLogo && state.splash.customLogoDataUrl)
+          ? state.splash.customLogoDataUrl
+          : (state.icon.png512DataUrl || '');
+        $('phoneSplashName').textContent = state.appName || 'My Utility App';
+        $('phoneSplashTag').textContent = state.splash.tagline || '';
+        $('phoneSplashTag').style.display = state.splash.tagline ? 'block' : 'none';
+        splash.classList.remove('hidden');
+        splashTimer = setTimeout(() => splash.classList.add('hidden'), state.splash.durationMs);
+      }
+
+      /* ============ LOCAL PROJECT HISTORY ============ */
+      function getHistory() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEYS.history) || '[]');
+        } catch {
+          return [];
+        }
+      }
+
+      function saveHistory(list) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.history, JSON.stringify(list));
+          return true;
+        } catch {
+          toast('Storage full — remove an older saved project first.');
+          return false;
+        }
+      }
+
+      function saveCurrentProject() {
+        const list = getHistory();
+        const item = {
+          id: 'proj_' + Date.now(),
+          savedAt: new Date().toISOString(),
+          name: state.appName || 'My Utility App',
+          packageId: state.packageId,
+          versionName: state.versionName,
+          versionCode: state.versionCode,
+          sourceUiMode: state.sourceUiMode === 'zip' ? 'editor' : state.sourceUiMode,
+          htmlCode: state.sourceUiMode === 'editor' ? state.htmlCode : (state.uploadedHtmlContent || state.htmlCode),
+          sourceUrl: state.sourceUrl,
+          icon: { ...state.icon },
+          theme: { ...state.theme },
+          splash: { ...state.splash },
+          display: { ...state.display },
+          permissions: { ...state.permissions },
+        };
+        list.unshift(item);
+        if (saveHistory(list.slice(0, 30))) {
+          toast(`Saved "${item.name}" to History`);
+          renderHistoryList();
+        }
+      }
+
+      function renderHistoryList() {
+        const box = $('historyList');
+        const list = getHistory();
+        if (!list.length) {
+          box.innerHTML = '<div class="callout">No saved projects yet. Tap <strong>+ Save Current</strong> to snapshot your app configuration.</div>';
+          return;
+        }
+        box.innerHTML = '';
+        list.forEach((item) => {
+          const el = document.createElement('div');
+          el.className = 'history-item';
+          const dateStr = new Date(item.savedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+          el.innerHTML = `
+            <img src="${item.icon?.png512DataUrl || state.icon.png512DataUrl || ''}" alt="" />
+            <div class="history-meta">
+              <div class="history-name">${escapeHtml(item.name)}</div>
+              <div class="history-sub">${escapeHtml(item.packageId)} · v${escapeHtml(item.versionName)} · ${dateStr}</div>
+            </div>
+            <button type="button" class="btn secondary sm" data-act="load">Load</button>
+            <button type="button" class="btn danger sm" data-act="del" aria-label="Delete">✕</button>
+          `;
+          el.querySelector('[data-act="load"]').onclick = () => {
+            state.appName = item.name;
+            state.packageId = item.packageId;
+            state.packageEdited = true;
+            state.versionName = item.versionName;
+            state.versionCode = item.versionCode;
+            state.sourceUiMode = item.sourceUiMode || 'editor';
+            state.htmlCode = item.htmlCode || SAMPLE_HTML;
+            state.uploadedHtmlContent = item.htmlCode || '';
+            state.sourceUrl = item.sourceUrl || '';
+            state.icon = { ...state.icon, ...item.icon };
+            state.theme = { ...state.theme, ...item.theme };
+            state.splash = { ...state.splash, ...item.splash };
+            state.display = { ...state.display, ...item.display };
+            state.permissions = { ...state.permissions, ...item.permissions };
+            if (state.icon.sourceDataUrl) {
+              const img = new Image();
+              img.onload = () => { iconImageObj = img; renderIconCanvas(); };
+              img.src = state.icon.sourceDataUrl;
+            } else {
+              iconImageObj = null;
+            }
+            syncAllControlsFromState();
+            $('historyModal').classList.remove('open');
+            toast(`Loaded "${item.name}"`);
+          };
+          el.querySelector('[data-act="del"]').onclick = () => {
+            saveHistory(getHistory().filter((x) => x.id !== item.id));
+            renderHistoryList();
+          };
+          box.appendChild(el);
+        });
+      }
+
+      /* ============ GITHUB INTEGRATION ============ */
+      function getGhCreds() {
+        try {
+          const c = JSON.parse(localStorage.getItem(STORAGE_KEYS.gh) || 'null');
+          return (c && c.owner && c.repo && c.token) ? c : null;
+        } catch {
+          return null;
+        }
+      }
+
+      function refreshGhHeader() {
+        const creds = getGhCreds();
+        const dot = $('ghDot');
+        const sub = $('ghSubLabel');
+        const box = $('ghStatusBox');
+        if (creds) {
+          dot.classList.add('ok');
+          sub.textContent = `${creds.owner}/${creds.repo}`;
+          box.className = 'callout ok';
+          box.innerHTML = `Connected to <strong>${escapeHtml(creds.owner)}/${escapeHtml(creds.repo)}</strong>${creds.branch ? ` (<code>${escapeHtml(creds.branch)}</code>)` : ''}. Ready to compile signed APKs in the cloud.`;
+        } else {
+          dot.classList.remove('ok');
+          sub.textContent = 'GitHub not linked';
+          box.className = 'callout';
+          box.innerHTML = 'Connect your GitHub repository and token once in <strong>Setup</strong>. Your token stays strictly inside this browser\'s <code>localStorage</code> and is only sent to <code>api.github.com</code>.';
+        }
+      }
+
+      async function ghRequest(path, token, opts = {}) {
+        const res = await fetch('https://api.github.com' + path, {
+          ...opts,
+          headers: {
+            Accept: 'application/vnd.github+json',
+            Authorization: `Bearer ${token}`,
+            'X-GitHub-Api-Version': '2022-11-28',
+            ...(opts.body ? { 'Content-Type': 'application/json' } : {}),
+            ...(opts.headers || {}),
+          },
+        });
+        if (!res.ok) {
+          let detail = '';
+          try {
+            const errJson = await res.json();
+            detail = errJson.message || '';
+          } catch {}
+          throw new Error(`GitHub API ${res.status}${detail ? ': ' + detail : ''}`);
+        }
+        if (res.status === 204) return null;
+        return res.json();
+      }
+
+      function setTimelineStage(activeStage, failed = false) {
+        const order = ['commit', 'queued', 'building', 'signing', 'ready'];
+        const idx = order.indexOf(activeStage);
+        document.querySelectorAll('#buildTimeline .t-step').forEach((el) => {
+          const sIdx = order.indexOf(el.dataset.stage);
+          el.classList.remove('active', 'done', 'fail');
+          if (failed && sIdx === idx) el.classList.add('fail');
+          else if (sIdx < idx || (activeStage === 'ready' && sIdx === idx)) el.classList.add('done');
+          else if (sIdx === idx) el.classList.add('active');
+        });
+      }
+
+      async function runCloudApkBuild() {
+        if (isBuilding) return;
+        const creds = getGhCreds();
+        if (!creds) {
+          $('setupModal').classList.add('open');
+          toast('Complete GitHub Setup first.');
+          return;
+        }
+        if (!validatePkgField()) {
+          switchTab('source');
+          toast('Fix Package ID format first.');
+          return;
+        }
+        const cfg = getConfigObject();
+        if (cfg.source.mode === 'url' && !cfg.source.url) {
+          switchTab('source');
+          toast('Enter a valid website URL first.');
+          return;
+        }
+        if (cfg.source.mode === 'zip' && !state.zipFiles.some((f) => f.path.toLowerCase() === 'index.html')) {
+          switchTab('source');
+          toast('Upload a ZIP containing index.html first.');
+          return;
+        }
+        if (cfg.source.mode === 'html' && !getCurrentHtmlContent().trim()) {
+          switchTab('source');
+          toast('Paste or upload HTML code first.');
+          return;
+        }
+
+        isBuilding = true;
+        $('btnBuildApk').disabled = true;
+        $('buildProgressCard').style.display = 'flex';
+        $('downloadArea').style.display = 'none';
+        $('downloadArea').innerHTML = '';
+        $('runLink').style.display = 'none';
+        $('buildLogNote').textContent = 'Uploading app-config.json, 512×512 icon, and web assets...';
+
+        const startMs = Date.now();
+        clearInterval(buildTimerInterval);
+        buildTimerInterval = setInterval(() => {
+          const sec = Math.floor((Date.now() - startMs) / 1000);
+          const m = Math.floor(sec / 60);
+          const s = sec % 60;
+          $('buildTimer').textContent = m > 0 ? `${m}m ${s}s` : `${s}s`;
+        }, 1000);
+
+        setTimelineStage('commit');
+        $('buildStateTitle').textContent = 'Committing app files...';
+
+        const baseRepo = `/repos/${encodeURIComponent(creds.owner)}/${encodeURIComponent(creds.repo)}`;
+        try {
+          const repoInfo = await ghRequest(baseRepo, creds.token);
+          const branch = creds.branch || repoInfo.default_branch || 'main';
+          const isPrivate = !!repoInfo.private;
+
+          // Fetch branch HEAD + recursive tree so we cleanly remove stale assets/*
+          const ref = await ghRequest(`${baseRepo}/git/ref/heads/${encodeURIComponent(branch)}`, creds.token);
+          const baseCommitSha = ref.object.sha;
+          const baseCommit = await ghRequest(`${baseRepo}/git/commits/${baseCommitSha}`, creds.token);
+          const baseTreeSha = baseCommit.tree.sha;
+          const fullTree = await ghRequest(`${baseRepo}/git/trees/${baseTreeSha}?recursive=1`, creds.token);
+
+          const keepEntries = (fullTree.tree || [])
+            .filter((node) => node.type === 'blob')
+            .filter((node) => !node.path.startsWith('assets/'))
+            .filter((node) => node.path !== 'app-config.json')
+            .filter((node) => node.path !== 'icon.png')
+            .filter((node) => node.path !== 'splash.png')
+            .map((node) => ({
+              path: node.path,
+              mode: node.mode || '100644',
+              type: 'blob',
+              sha: node.sha,
+            }));
+
+          // Prepare files to upload
+          const filesToUpload = [
+            { path: 'app-config.json', base64: bytesToBase64(utf8Bytes(JSON.stringify(cfg, null, 2) + '\n')) },
+            { path: 'icon.png', base64: dataUrlToBase64(state.icon.png512DataUrl) },
+          ];
+          if (cfg.splash.enabled && cfg.splash.useCustomLogo && state.splash.customLogoDataUrl) {
+            filesToUpload.push({ path: 'splash.png', base64: dataUrlToBase64(state.splash.customLogoDataUrl) });
+          }
+          const assetEntries = getAssetsToCommit();
+          filesToUpload.push(...assetEntries);
+
+          for (let i = 0; i < filesToUpload.length; i++) {
+            const f = filesToUpload[i];
+            $('buildLogNote').textContent = `Uploading (${i + 1}/${filesToUpload.length}): ${f.path}`;
+            const blob = await ghRequest(`${baseRepo}/git/blobs`, creds.token, {
+              method: 'POST',
+              body: JSON.stringify({ content: f.base64, encoding: 'base64' }),
+            });
+            keepEntries.push({
+              path: f.path,
+              mode: '100644',
+              type: 'blob',
+              sha: blob.sha,
+            });
+          }
+
+          const newTree = await ghRequest(`${baseRepo}/git/trees`, creds.token, {
+            method: 'POST',
+            body: JSON.stringify({ tree: keepEntries }),
+          });
+          const commit = await ghRequest(`${baseRepo}/git/commits`, creds.token, {
+            method: 'POST',
+            body: JSON.stringify({
+              message: `MyAPK Studio: Build ${cfg.appName} v${cfg.versionName} (${cfg.packageId})`,
+              tree: newTree.sha,
+              parents: [baseCommitSha],
+            }),
+          });
+          await ghRequest(`${baseRepo}/git/refs/heads/${encodeURIComponent(branch)}`, creds.token, {
+            method: 'PATCH',
+            body: JSON.stringify({ sha: commit.sha }),
+          });
+
+          // Trigger workflow_dispatch
+          const dispatchedAt = Date.now() - 4000;
+          await ghRequest(`${baseRepo}/actions/workflows/build-apk.yml/dispatches`, creds.token, {
+            method: 'POST',
+            body: JSON.stringify({
+              ref: branch,
+              inputs: { build_note: `Built via MyAPK Studio UI (${cfg.packageId} v${cfg.versionName})` },
+            }),
+          });
+
+          setTimelineStage('queued');
+          $('buildStateTitle').textContent = 'Queued on GitHub Actions...';
+          $('buildLogNote').textContent = 'Waiting for runner to pick up build-apk.yml...';
+
+          // Find run ID
+          let run = null;
+          for (let attempt = 0; attempt < 24; attempt++) {
+            await sleep(3000);
+            const runsData = await ghRequest(`${baseRepo}/actions/runs?event=workflow_dispatch&per_page=10`, creds.token);
+            const candidates = (runsData.workflow_runs || []).filter((r) => {
+              const created = new Date(r.created_at).getTime();
+              return created >= dispatchedAt && r.path && r.path.endsWith('build-apk.yml');
+            });
+            if (candidates.length) {
+              run = candidates[0];
+              break;
+            }
+          }
+          if (!run) throw new Error('Workflow triggered, but could not locate run yet. Check the Actions tab on GitHub.');
+
+          $('runLink').href = run.html_url;
+          $('runLink').style.display = 'inline-flex';
+
+          // Poll run status + jobs until completed
+          while (true) {
+            const latest = await ghRequest(`${baseRepo}/actions/runs/${run.id}`, creds.token);
+            let stepText = '';
+            try {
+              const jobs = await ghRequest(`${baseRepo}/actions/runs/${run.id}/jobs`, creds.token);
+              const job = (jobs.jobs || [])[0];
+              if (job && job.steps) {
+                const activeStep = job.steps.find((s) => s.status === 'in_progress');
+                if (activeStep) {
+                  stepText = activeStep.name;
+                  if (/sign|release|artifact|verify/i.test(stepText)) {
+                    setTimelineStage('signing');
+                    $('buildStateTitle').textContent = 'Signing & publishing APK...';
+                  } else {
+                    setTimelineStage('building');
+                    $('buildStateTitle').textContent = 'Building native APK...';
+                  }
+                }
+              }
+            } catch {}
+
+            if (latest.status === 'queued' || latest.status === 'waiting') {
+              setTimelineStage('queued');
+              $('buildStateTitle').textContent = 'Queued on GitHub Actions...';
+            }
+            if (stepText) $('buildLogNote').textContent = `Current step: ${stepText}`;
+
+            if (latest.status === 'completed') {
+              if (latest.conclusion !== 'success') {
+                setTimelineStage('building', true);
+                throw new Error(`Build finished with status "${latest.conclusion}". Tap "Open Workflow Run on GitHub" to inspect logs.`);
+              }
+              break;
+            }
+            await sleep(5000);
+          }
+
+          // Fetch matching GitHub Release APK asset
+          $('buildStateTitle').textContent = 'Fetching direct APK link...';
+          let apkAsset = null;
+          let releaseUrl = '';
+          for (let attempt = 0; attempt < 8; attempt++) {
+            const releases = await ghRequest(`${baseRepo}/releases?per_page=10`, creds.token);
+            const match = (releases || []).find((rel) => rel.body && rel.body.includes(`run_id:${run.id}`))
+              || (releases || [])[0];
+            if (match) {
+              releaseUrl = match.html_url;
+              apkAsset = (match.assets || []).find((a) => a.name.toLowerCase().endsWith('.apk'));
+              if (apkAsset) break;
+            }
+            await sleep(2500);
+          }
+
+          setTimelineStage('ready');
+          $('buildStateTitle').textContent = 'APK Ready!';
+          $('buildLogNote').textContent = apkAsset
+            ? `${apkAsset.name} · ${fmtBytes(apkAsset.size)}`
+            : 'Build succeeded! Open the GitHub Release to download your APK.';
+
+          const dl = $('downloadArea');
+          dl.style.display = 'flex';
+          if (apkAsset) {
+            if (!isPrivate) {
+              const a = document.createElement('a');
+              a.href = apkAsset.browser_download_url;
+              a.className = 'btn success block';
+              a.textContent = `Download ${apkAsset.name} (${fmtBytes(apkAsset.size)})`;
+              dl.appendChild(a);
+            } else {
+              const privBtn = document.createElement('button');
+              privBtn.type = 'button';
+              privBtn.className = 'btn success block';
+              privBtn.textContent = `Download Private APK (${fmtBytes(apkAsset.size)})`;
+              privBtn.onclick = async () => {
+                privBtn.disabled = true;
+                privBtn.textContent = 'Downloading APK bytes...';
+                try {
+                  const res = await fetch(apkAsset.url, {
+                    headers: {
+                      Authorization: `Bearer ${creds.token}`,
+                      Accept: 'application/octet-stream',
+                    },
+                  });
+                  if (!res.ok) throw new Error('HTTP ' + res.status);
+                  const blob = await res.blob();
+                  triggerBlobDownload(blob, apkAsset.name);
+                  toast('APK download started!');
+                } catch (err) {
+                  toast('Download failed: ' + err.message);
+                } finally {
+                  privBtn.disabled = false;
+                  privBtn.textContent = `Download Private APK (${fmtBytes(apkAsset.size)})`;
+                }
+              };
+              dl.appendChild(privBtn);
+            }
+            if (releaseUrl) {
+              const rLink = document.createElement('a');
+              rLink.href = releaseUrl;
+              rLink.target = '_blank';
+              rLink.rel = 'noopener';
+              rLink.className = 'btn secondary sm block';
+              rLink.textContent = 'View GitHub Release Notes';
+              dl.appendChild(rLink);
+            }
+          }
+          toast('Your real signed APK is ready!');
+        } catch (err) {
+          $('buildStateTitle').textContent = 'Build failed';
+          $('buildLogNote').textContent = err.message || String(err);
+          toast('Build error: ' + (err.message || err));
+        } finally {
+          clearInterval(buildTimerInterval);
+          isBuilding = false;
+          $('btnBuildApk').disabled = false;
+        }
+      }
+
+      function sleep(ms) {
+        return new Promise((r) => setTimeout(r, ms));
+      }
+
+      function triggerBlobDownload(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 4000);
+      }
+
+      /* ============ EXPORT OFFLINE PWA ZIP ============ */
+      function exportOfflinePwa() {
+        const cfg = getConfigObject();
+        const manifest = {
+          name: cfg.appName,
+          short_name: cfg.appName.slice(0, 12),
+          start_url: './index.html',
+          display: cfg.display.fullscreen ? 'fullscreen' : 'standalone',
+          orientation: cfg.display.orientation === 'auto' ? 'any' : cfg.display.orientation,
+          background_color: cfg.splash.bgColor,
+          theme_color: cfg.theme.primaryColor,
+          icons: [{ src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any maskable' }],
+        };
+        const swCode = `const CACHE = 'myapk-pwa-v1';
+const ASSETS = ['./', './index.html', './manifest.json', './icon-512.png'];
+self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS))));
+self.addEventListener('fetch', (e) => e.respondWith(caches.match(e.request).then((r) => r || fetch(e.request))));`;
+
+        let html = getCurrentHtmlContent() || SAMPLE_HTML;
+        if (cfg.source.mode === 'url') {
+          html = `<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="refresh" content="0;url=${escapeHtml(cfg.source.url)}"><title>${escapeHtml(cfg.appName)}</title></head><body><a href="${escapeHtml(cfg.source.url)}">Open ${escapeHtml(cfg.appName)}</a></body></html>`;
+        }
+        const files = [
+          { path: 'app-config.json', bytes: utf8Bytes(JSON.stringify(cfg, null, 2)) },
+          { path: 'manifest.json', bytes: utf8Bytes(JSON.stringify(manifest, null, 2)) },
+          { path: 'sw.js', bytes: utf8Bytes(swCode) },
+          { path: 'icon-512.png', bytes: dataUrlToBytes(state.icon.png512DataUrl) },
+        ];
+        if (state.sourceUiMode === 'zip' && state.zipFiles.length) {
+          state.zipFiles.forEach((f) => files.push({ path: f.path, bytes: f.bytes }));
+        } else {
+          files.push({ path: 'index.html', bytes: utf8Bytes(html) });
+        }
+        const blob = buildZipBlob(files);
+        triggerBlobDownload(blob, `${sanitizeSlug(cfg.appName)}-pwa.zip`);
+        toast('Exported Offline PWA package (.zip)');
+      }
+
+      /* ============ EVENT WIRING ============ */
+      function init() {
+        // Restore UI theme
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          document.documentElement.dataset.theme = savedTheme;
+        }
+        $('btnTheme').onclick = () => {
+          const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+          document.documentElement.dataset.theme = next;
+          localStorage.setItem(STORAGE_KEYS.theme, next);
+        };
+
+        // Tab navigation
+        document.querySelectorAll('[data-tab]').forEach((b) => {
+          b.onclick = () => switchTab(b.dataset.tab);
+        });
+        document.querySelectorAll('[data-goto]').forEach((b) => {
+          b.onclick = () => switchTab(b.dataset.goto);
+        });
+
+        // Source mode cards
+        document.querySelectorAll('.mode-card').forEach((c) => {
+          c.onclick = () => setSourceMode(c.dataset.mode);
+        });
+
+        // HTML editor
+        $('htmlEditor').value = state.htmlCode;
+        $('htmlEditor').addEventListener('input', (e) => {
+          state.htmlCode = e.target.value;
+          $('editorStats').textContent = state.htmlCode.length.toLocaleString() + ' chars';
+        });
+        $('btnLoadSample').onclick = () => {
+          state.htmlCode = SAMPLE_HTML;
+          $('htmlEditor').value = SAMPLE_HTML;
+          $('editorStats').textContent = SAMPLE_HTML.length.toLocaleString() + ' chars';
+          toast('Starter app loaded');
+        };
+        $('btnClearEditor').onclick = () => {
+          state.htmlCode = '';
+          $('htmlEditor').value = '';
+          $('editorStats').textContent = '0 chars';
+        };
+
+        // Single HTML upload
+        const htmlInput = $('htmlFileInput');
+        $('htmlDropzone').onclick = () => htmlInput.click();
+        htmlInput.addEventListener('change', (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          const r = new FileReader();
+          r.onload = () => {
+            state.uploadedHtmlName = file.name;
+            state.uploadedHtmlContent = String(r.result || '');
+            $('htmlFileStatus').textContent = `Loaded: ${file.name} (${fmtBytes(file.size)})`;
+            updateSummary();
+            toast(`Loaded ${file.name}`);
+          };
+          r.readAsText(file);
+        });
+
+        // ZIP upload
+        const zipInput = $('zipFileInput');
+        $('zipDropzone').onclick = () => zipInput.click();
+        zipInput.addEventListener('change', async (e) => {
+          const file = e.target.files && e.target.files[0];
+          if (!file) return;
+          $('zipFileStatus').textContent = 'Extracting...';
+          try {
+            const buf = await file.arrayBuffer();
+            const entries = await readZipArchive(buf);
+            const hasIndex = entries.some((x) => x.path.toLowerCase() === 'index.html');
+            if (!hasIndex) throw new Error('ZIP must contain an index.html file at root (or inside one top folder).');
+            state.zipName = file.name;
+            state.zipFiles = entries;
+            const total = entries.reduce((s, x) => s + x.bytes.length, 0);
+            $('zipFileStatus').textContent = `${file.name} · ${entries.length} files (${fmtBytes(total)})`;
+            $('zipFileList').innerHTML = entries.map((f) => `
+              <div class="file-item"><code>${escapeHtml(f.path)}</code><span class="hint">${fmtBytes(f.bytes.length)}</span></div>
+            `).join('');
+            updateSummary();
+            toast(`Extracted ${entries.length} files from ZIP`);
+          } catch (err) {
+            state.zipFiles = [];
+            $('zipFileStatus').textContent = 'Error: ' + err.message;
+            $('zipFileList').innerHTML = '';
+            toast(err.message);
+          }
+        });
+
+        // URL input
+        $('siteUrlInput').addEventListener('input', (e) => {
+          state.sourceUrl = e.target.value;
+          updateSummary();
+        });
+
+        // Identity inputs
+        $('appNameInput').addEventListener('input', (e) => {
+          state.appName = e.target.value;
+          if (!state.packageEdited) {
+            state.packageId = sanitizePkgFromName(state.appName);
+            $('packageIdInput').value = state.packageId;
+            validatePkgField();
+          }
+          updateSplashPreview();
+          updateSummary();
+        });
+        $('packageIdInput').addEventListener('input', (e) => {
+          state.packageEdited = true;
+          state.packageId = e.target.value.toLowerCase().replace(/[^a-z0-9._]/g, '');
+          e.target.value = state.packageId;
+          validatePkgField();
+          updateSummary();
+        });
+        $('versionNameInput').addEventListener('input', (e) => { state.versionName = e.target.value; updateSummary(); });
+        $('versionCodeInput').addEventListener('input', (e) => { state.versionCode = parseInt(e.target.value, 10) || 1; updateSummary(); });
+
+        // Icon controls
+        $('btnPickIcon').onclick = () => $('iconFileInput').click();
+        $('iconFileInput').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          loadImageToCanvas(f, 512, (img, dataUrl) => {
+            iconImageObj = img;
+            state.icon.sourceDataUrl = dataUrl;
+            renderIconCanvas();
+            toast('Icon resized to 512×512 PNG');
+          });
+        });
+        document.querySelectorAll('#iconShapeSeg button').forEach((b) => {
+          b.onclick = () => {
+            state.icon.shape = b.dataset.shape;
+            document.querySelectorAll('#iconShapeSeg button').forEach((x) => x.classList.toggle('active', x === b));
+            renderIconCanvas();
+          };
+        });
+        $('iconPaddingRange').addEventListener('input', (e) => {
+          state.icon.padding = Number(e.target.value);
+          $('iconPaddingVal').textContent = state.icon.padding + '%';
+          renderIconCanvas();
+        });
+
+        // Color pickers
+        renderSwatches();
+        bindColorPair('iconBgColor', 'iconBgHex', () => state.icon.bgColor, (v) => { state.icon.bgColor = v; }, renderIconCanvas);
+        bindColorPair('primaryColor', 'primaryHex', () => state.theme.primaryColor, (v) => { state.theme.primaryColor = v; }, renderIconCanvas);
+        bindColorPair('statusBarColor', 'statusBarHex', () => state.theme.statusBarColor, (v) => { state.theme.statusBarColor = v; });
+        bindColorPair('navBarColor', 'navBarHex', () => state.theme.navigationBarColor, (v) => { state.theme.navigationBarColor = v; });
+        bindColorPair('splashBgColor', 'splashBgHex', () => state.splash.bgColor, (v) => { state.splash.bgColor = v; }, updateSplashPreview);
+        bindColorPair('splashTextColor', 'splashTextHex', () => state.splash.textColor, (v) => { state.splash.textColor = v; }, updateSplashPreview);
+
+        document.querySelectorAll('#statusIconSeg button').forEach((b) => {
+          b.onclick = () => {
+            state.theme.statusBarIcons = b.dataset.icons;
+            document.querySelectorAll('#statusIconSeg button').forEach((x) => x.classList.toggle('active', x === b));
+          };
+        });
+
+        // Splash controls
+        $('splashEnabled').addEventListener('change', (e) => {
+          state.splash.enabled = e.target.checked;
+          updateSplashPreview();
+          updateSummary();
+        });
+        $('splashTagline').addEventListener('input', (e) => {
+          state.splash.tagline = e.target.value;
+          updateSplashPreview();
+        });
+        $('splashDurationRange').addEventListener('input', (e) => {
+          state.splash.durationMs = Number(e.target.value);
+          $('splashDurationVal').textContent = (state.splash.durationMs / 1000).toFixed(1) + 's';
+          updateSummary();
+        });
+        $('btnPickSplashLogo').onclick = () => $('splashLogoInput').click();
+        $('splashLogoInput').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          loadImageToCanvas(f, 512, (_img, dataUrl) => {
+            state.splash.useCustomLogo = true;
+            state.splash.customLogoDataUrl = dataUrl;
+            updateSplashPreview();
+            toast('Custom splash logo set');
+          });
+        });
+        $('btnReuseIconLogo').onclick = () => {
+          state.splash.useCustomLogo = false;
+          state.splash.customLogoDataUrl = null;
+          updateSplashPreview();
+          toast('Reusing App Icon for Splash Screen');
+        };
+
+        // Orientation
+        document.querySelectorAll('#orientationSeg button').forEach((b) => {
+          b.onclick = () => {
+            state.display.orientation = b.dataset.orient;
+            document.querySelectorAll('#orientationSeg button').forEach((x) => x.classList.toggle('active', x === b));
+            updateSummary();
+          };
+        });
+
+        // Modals
+        document.querySelectorAll('[data-close]').forEach((b) => {
+          b.onclick = () => $(b.dataset.close).classList.remove('open');
+        });
+        document.querySelectorAll('.modal-backdrop').forEach((m) => {
+          m.addEventListener('click', (e) => { if (e.target === m) m.classList.remove('open'); });
+        });
+
+        // Preview
+        $('btnPreview').onclick = openPreview;
+        $('btnPreviewFromBuild').onclick = openPreview;
+        $('btnReplaySplash').onclick = playPreviewSplash;
+
+        // History
+        $('btnHistory').onclick = () => { renderHistoryList(); $('historyModal').classList.add('open'); };
+        $('btnSaveProject').onclick = saveCurrentProject;
+        $('btnHistorySaveNew').onclick = saveCurrentProject;
+        $('btnHistoryExport').onclick = () => {
+          const blob = new Blob([JSON.stringify(getHistory(), null, 2)], { type: 'application/json' });
+          triggerBlobDownload(blob, 'myapk-studio-history.json');
+        };
+        $('btnHistoryImport').onclick = () => $('historyImportInput').click();
+        $('historyImportInput').addEventListener('change', (e) => {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          const r = new FileReader();
+          r.onload = () => {
+            try {
+              const parsed = JSON.parse(String(r.result || '[]'));
+              if (!Array.isArray(parsed)) throw new Error('Invalid backup file');
+              saveHistory(parsed);
+              renderHistoryList();
+              toast(`Imported ${parsed.length} projects`);
+            } catch {
+              toast('Invalid JSON backup file');
+            }
+          };
+          r.readAsText(f);
+        });
+
+        // GitHub Setup modal
+        $('btnOpenSetup').onclick = () => {
+          const c = getGhCreds() || { owner: '', repo: '', branch: '', token: '' };
+          $('ghOwner').value = c.owner;
+          $('ghRepo').value = c.repo;
+          $('ghBranch').value = c.branch || '';
+          $('ghToken').value = c.token;
+          $('setupTestMsg').textContent = '';
+          $('setupModal').classList.add('open');
+        };
+        $('btnTestGh').onclick = async () => {
+          const owner = $('ghOwner').value.trim();
+          const repo = $('ghRepo').value.trim();
+          const token = $('ghToken').value.trim();
+          if (!owner || !repo || !token) {
+            $('setupTestMsg').className = 'hint err';
+            $('setupTestMsg').textContent = 'Enter username, repo name, and token.';
+            return;
+          }
+          $('setupTestMsg').className = 'hint';
+          $('setupTestMsg').textContent = 'Testing connection...';
+          try {
+            const info = await ghRequest(`/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`, token);
+            $('setupTestMsg').className = 'hint ok';
+            $('setupTestMsg').textContent = `Connected! Default branch: ${info.default_branch} (${info.private ? 'Private' : 'Public'})`;
+            if (!$('ghBranch').value.trim()) $('ghBranch').value = info.default_branch;
+          } catch (err) {
+            $('setupTestMsg').className = 'hint err';
+            $('setupTestMsg').textContent = err.message;
+          }
+        };
+        $('btnSaveGh').onclick = () => {
+          const owner = $('ghOwner').value.trim();
+          const repo = $('ghRepo').value.trim();
+          const branch = $('ghBranch').value.trim();
+          const token = $('ghToken').value.trim();
+          if (!owner || !repo || !token) {
+            toast('Fill Username, Repo Name, and Token.');
+            return;
+          }
+          localStorage.setItem(STORAGE_KEYS.gh, JSON.stringify({ owner, repo, branch, token }));
+          refreshGhHeader();
+          $('setupModal').classList.remove('open');
+          toast('GitHub setup saved locally');
+        };
+        $('btnClearGh').onclick = () => {
+          localStorage.removeItem(STORAGE_KEYS.gh);
+          refreshGhHeader();
+          $('ghOwner').value = '';
+          $('ghRepo').value = '';
+          $('ghBranch').value = '';
+          $('ghToken').value = '';
+          toast('Saved GitHub credentials cleared');
+        };
+
+        // Build & Export buttons
+        $('btnBuildApk').onclick = runCloudApkBuild;
+        $('btnExportPwa').onclick = exportOfflinePwa;
+        $('btnDownloadConfig').onclick = () => {
+          const cfg = getConfigObject();
+          triggerBlobDownload(new Blob([JSON.stringify(cfg, null, 2)], { type: 'application/json' }), 'app-config.json');
+        };
+        $('btnDownloadIcon').onclick = () => {
+          triggerBlobDownload(new Blob([dataUrlToBytes(state.icon.png512DataUrl)], { type: 'image/png' }), 'icon.png');
+        };
+
+        // Initial render
+        renderDisplayToggles();
+        renderPermissionToggles();
+        renderIconCanvas();
+        refreshGhHeader();
+        syncAllControlsFromState();
+      }
+
+      document.addEventListener('DOMContentLoaded', init);
+    })();
+  </script>
+</body>
+</html>
